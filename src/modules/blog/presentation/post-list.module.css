@@ -33,10 +33,6 @@
   --post-card-title-leading: var(--typography-h5-leading);
 }
 
-.lead.withCover {
-  --post-card-columns: minmax(0, 3fr) minmax(0, 2fr);
-}
-
 .card:focus-visible {
   --post-card-title-color: var(--color-phosphor-text);
   --post-card-go-opacity: 1;
@@ -49,9 +45,22 @@
   }
 }
 
+/* The whole 3:2 cover sits behind a 4:3 window: 9/8 of its width, slid to the focal point. */
 .cover {
+  --post-card-cover-ratio: 4 / 3;
+  --post-card-cover-width: 112.5%;
+  --post-card-cover-shift: calc(var(--post-card-cover-focus) * -12.5%);
+
   display: block;
+  aspect-ratio: var(--post-card-cover-ratio);
+  overflow: hidden;
   border: var(--border-width-thin) solid var(--color-divider);
+}
+
+.cover .art {
+  width: var(--post-card-cover-width);
+  max-width: none;
+  margin-inline-start: var(--post-card-cover-shift);
 }
 
 .body {
@@ -108,8 +117,13 @@
 }
 
 @media (max-width: 640px) {
-  .withCover,
-  .lead.withCover {
+  .withCover {
     --post-card-columns: minmax(0, 1fr);
+  }
+
+  .cover {
+    --post-card-cover-ratio: 3 / 2;
+    --post-card-cover-width: 100%;
+    --post-card-cover-shift: 0;
   }
 }

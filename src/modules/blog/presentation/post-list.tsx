@@ -3,10 +3,11 @@
  *
  * Renders a list of post summaries as linked cards. Posts are passed in as
  * props (server components cannot read context), keeping compiled content out
- * of the client bundle. A post's cover is shown as a 4:3 crop and hidden from
- * assistive tech here: the card link is named by its text, and the cover's
- * description lives with the full cover on the post page. With `lead`, the
- * first card is larger and shows its whole cover.
+ * of the client bundle. A post's cover is hidden from assistive tech here: the
+ * card link is named by its text, and the cover's description lives with the
+ * cover on the post page. The cover is rendered whole; the stylesheet windows it
+ * to a 4:3 thumbnail slid to `focus`. With `lead`, the first card's title is
+ * larger.
  */
 
 import { cx } from "@repo/shared/lib/cx";
@@ -14,6 +15,7 @@ import { Card } from "@repo/shared/ui/card";
 import { Glyph } from "@repo/shared/ui/glyph";
 import { Tag } from "@repo/shared/ui/tag";
 import Link from "next/link";
+import type { CSSProperties } from "react";
 
 import type { PostSummary } from "../domain/post.ts";
 import { PostCover } from "./post-cover.tsx";
@@ -26,6 +28,10 @@ type PostListProps = {
   readonly lead?: boolean;
   readonly className?: string;
 };
+
+const coverStyle = (focus: number): CSSProperties => ({
+  ["--post-card-cover-focus" as string]: focus,
+});
 
 const PostList = ({
   posts,
@@ -69,10 +75,11 @@ const PostList = ({
                 className={styles.cover}
                 data-slot="post-card-cover"
                 aria-hidden="true"
+                style={coverStyle(post.cover.focus)}
               >
                 <PostCover
                   cover={post.cover}
-                  crop={lead && index === 0 ? "full" : "thumb"}
+                  className={styles.art}
                 />
               </span>
             )}

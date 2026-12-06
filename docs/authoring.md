@@ -266,7 +266,8 @@ cover:
   `cover-<slug>-<id>`, into the compiled post (`cover: { svg, alt, focus }`).
   Nothing is copied to `public/posts/`.
 - The full 3:2 cover appears in the post page header after the description. Post
-  cards show a 4:3 crop around `focus`.
+  cards show a 4:3 thumbnail around `focus`; on small screens they show the
+  whole cover.
 
 ## Figures
 
