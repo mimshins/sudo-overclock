@@ -36,13 +36,13 @@ describe("SiteHeader", () => {
   });
 
   describe("brand", () => {
-    it("links home with the prompt glyph hidden from assistive tech", () => {
+    it("links home with the brand mark hidden from assistive tech", () => {
       renderAt("/about/");
 
       const brand = screen.getByRole("link", { name: "sudo-overclock" });
 
       expect(brand).toHaveAttribute("href", "/");
-      expect(within(brand).getByText(">")).toHaveAttribute(
+      expect(brand.querySelector('[data-slot="brand-mark"]')).toHaveAttribute(
         "aria-hidden",
         "true",
       );

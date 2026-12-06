@@ -1,7 +1,7 @@
 /*
  * Brand asset rasterizer.
  *
- * Rasterizes the hand-authored favicon monogram (`src/app/icon.svg`) into the
+ * Rasterizes the hand-authored favicon mark (`src/app/icon.svg`) into the
  * 180x180 apple-touch icon. The generated `src/app/apple-icon.png` is committed
  * so builds never have to run this; regenerate with `pnpm brand:icons` after
  * editing the source SVG.

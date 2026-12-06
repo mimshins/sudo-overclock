@@ -1,0 +1,44 @@
+.mark {
+  --brand-mark-step: var(--duration-slow);
+
+  flex: none;
+  height: var(--size-brand-mark);
+  aspect-ratio: 16 / 9;
+  fill: var(--color-phosphor);
+  shape-rendering: crispEdges;
+}
+
+/* The cursor arrives once on load: lit at the far bar, then the near bar, then
+   in place. Each part falls back to its resting opacity when its run ends. */
+.far {
+  animation: brand-mark-lit var(--brand-mark-step) step-end 1;
+}
+
+.near {
+  animation: brand-mark-pass calc(var(--brand-mark-step) * 2) step-end 1;
+}
+
+.cursor {
+  animation: brand-mark-wait calc(var(--brand-mark-step) * 2) step-end 1;
+}
+
+@keyframes brand-mark-lit {
+  from {
+    opacity: 1;
+  }
+}
+
+@keyframes brand-mark-pass {
+  0% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes brand-mark-wait {
+  from {
+    opacity: 0;
+  }
+}

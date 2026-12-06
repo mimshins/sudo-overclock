@@ -13,6 +13,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { BrandMark } from "./brand-mark.tsx";
 import { ThemeToggle } from "./theme-toggle.tsx";
 
 import styles from "./site-header.module.css";
@@ -121,13 +122,7 @@ const SiteHeader = () => {
           className={styles.brand}
           data-slot="header-brand"
         >
-          <span
-            className={styles.brandPrompt}
-            data-slot="header-brand-prompt"
-            aria-hidden="true"
-          >
-            &gt;
-          </span>
+          <BrandMark />
           sudo-overclock
         </Link>
         <MenuButton
