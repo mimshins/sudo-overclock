@@ -71,6 +71,11 @@ settling" state.
 - The repository setting "Allow GitHub Actions to create and approve pull
   requests" must be enabled for the version PR.
 - Version PRs opened with the workflow token do not trigger CI on themselves.
+  - **Correction (2026-12-06):** GitHub does create a `ci` run for the version
+    PR and holds it until someone approves it; merged unapproved, the run is
+    recorded as a failure. Observed on PRs #11 to #14: the first three were
+    merged unapproved and failed, the fourth was approved and passed. The
+    release steps are in [`docs/runbook.md`](../docs/runbook.md#release).
 - Local `changeset version` needs `GITHUB_TOKEN` because of the GitHub changelog
   format.
 - Verified on 2026-10-09 in a scratch repository: a code change without a
