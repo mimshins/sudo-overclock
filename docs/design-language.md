@@ -52,9 +52,10 @@ silently redefining the identity; identity decisions are ADRs
    keyframe (`@keyframes glitch`) that displaces the layer via `clip-path` for
    ~120 ms. No loops, no periodic flicker.
 5. **ASCII chrome.** Section titles use leader syntax: `──── about.md ────` (the
-   `Leader` primitive). Cards, callouts, and pre-formatted boxes use box-drawing
-   borders. Buttons display ASCII affordances (e.g. `[ read more ]`). ASCII art
-   is allowed in hero illustrations and 404 pages — encouraged, not avoided.
+   `Leader` primitive). Cards carry corner brackets; callouts and pre-formatted
+   boxes use box-drawing borders. Buttons display ASCII affordances (e.g.
+   `[ read more ]`). ASCII art is allowed in hero illustrations and 404 pages —
+   encouraged, not avoided.
 6. **Snap motion, no easing.** Hover/focus transitions are 80–150 ms with
    `ease-out` or no curve at all. No slow easing. No parallax. Animations feel
    like screen refreshes, not jelly. **All motion respects
@@ -75,7 +76,8 @@ silently redefining the identity; identity decisions are ADRs
   `--color-foreground`) in their CSS Modules. They never inline hex.
 - Variant props (`variant="soft" | "ghost"`) map to CSS Module classes via a
   static lookup — never string interpolation.
-- Button affordance text uses ASCII brackets: `[ read more ]`, `[ ok ]`.
+- Buttons show ASCII brackets (`[ read more ]`, `[ ok ]`). `Button` draws them
+  and hides them from assistive tech; a label never contains them.
 
 ## Theme System
 
@@ -104,10 +106,13 @@ primitives. Details: [`design-system.md#theme`](./design-system.md#theme).
   Subsetting or modifying it would trigger the Reserved Font Name and is not
   allowed without a new decision (see
   [ADR-007](../decisions/ADR-007-display-typeface.md)).
-- **Brand mark** — the wordmark is a typed lockup (`> sudo-overclock`), not an
-  illustrated logo. The standalone `soc-assembled-logo.svg` is the two-line
-  lockup; the favicon (`src/app/icon.svg`) is the `s` monogram plus a block
-  cursor, on a 16-unit grid so it stays crisp at 16px.
+- **Brand mark** — a prompt at speed: a pixel chevron, a cursor block, and two
+  trail bars at 55% and 25% behind the cursor, on a 16-unit grid (14 × 9 cells
+  drawn) so it stays crisp at 16px. One drawing serves the header (`BrandMark`,
+  before the typed wordmark), the favicon (`src/app/icon.svg`, on the dark
+  tile), and the two-line README lockup (`soc-assembled-logo.svg`, at the
+  wordmark's own pixel size). In the header the cursor arrives once on load; it
+  never loops. See [ADR-021](../decisions/ADR-021-brand-mark.md).
 - **Code blocks** use Shiki with a custom theme whose colors are derived from
   the active theme tokens (green-mono palette).
 

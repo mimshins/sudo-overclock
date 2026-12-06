@@ -68,3 +68,4 @@ No real alternatives → a spec alone is enough.
 | [009](./archived/RFC-009-build-caching.md)                  | Content-Addressed Build Caching: Compiler, Tasks, and CI           | Implemented |
 | [010](./archived/RFC-010-paper-crt-light-theme.md)          | Paper-CRT Light Theme                                              | Implemented |
 | [011](./archived/RFC-011-component-testing.md)              | Component Testing with Vitest and Testing Library                  | Implemented |
+| [012](./archived/RFC-012-rendering-framework.md)            | Rendering Framework: Stay on Next.js or Move to Islands            | Implemented |

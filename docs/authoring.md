@@ -119,6 +119,8 @@ The `pnpm author:preflight <slug>` command covers the mechanical items marked
 - [ ] Every relative image path exists next to the post. **[auto]**
 - [ ] Every fenced code block declares a language. **[auto]**
 - [ ] Every image has non-empty alt text. **[auto]**
+- [ ] A declared `cover` has a non-empty `alt`, an existing SVG in `assets/`,
+      and passes the cover validator. **[auto]**
 - [ ] Heading anchors do not collide after slugification (compiler suffixes
       duplicates; confirm that is acceptable). **[auto]**
 
@@ -164,7 +166,7 @@ src/modules/blog/content/drafts/my-next-post/
   brief.md       # stage-1 reference
   research.md    # stage-2 reference
   snapshots/     # frozen outline/editorial/preflight gates
-  assets/        # co-located images
+  assets/        # co-located images and the cover SVG
 ```
 
 The compiler globs `content/raw/**` only, so drafts never reach the build.
@@ -208,6 +210,7 @@ fields:
 | `tags`        | no       | YAML list (`- go\n- distributed-systems`) or a single string.       |
 | `author`      | no       | Defaults to the site author.                                        |
 | `slug`        | no       | URL slug override. Defaults to the file's base name.                |
+| `cover`       | no       | Post cover: `src`, `alt`, optional `focus`. See [Cover](#cover).    |
 | `stage`       | drafts   | Pipeline stage; stripped on publish. Not a built-in compiler field. |
 
 ```md
@@ -230,6 +233,173 @@ Slugs are derived from the `slug` field, falling back to the file name, and
 lower-cased with runs of non-alphanumerics collapsed to `-`
 (`src/modules/blog/infrastructure/compiler/slug.ts`).
 
+### Cover
+
+A post may carry one cover: an inline SVG composed in the phosphor collage style
+([`imagery.md`](./imagery.md#post-covers-phosphor-collage),
+[ADR-022](../decisions/ADR-022-phosphor-collage-covers.md)).
+
+```md
+---
+cover:
+  src: ./cover.svg
+  alt:
+    "A token bucket drawn as a column of eight slots, three still lit, with
+    spent tokens arcing out toward a refused 429."
+  focus: 0.5
+---
+```
+
+- `src` is a path relative to the post's markdown file. In a draft, put the file
+  in `assets/`; publishing carries it beside the post like any other asset.
+- `alt` is required and non-empty. It must stand alone for a screen-reader user:
+  say what the picture shows and how that maps to the mechanism the post
+  explains, in one or two sentences, without "image of".
+- `focus` is optional, a number from 0 to 1 (default `0.5`): the horizontal
+  focal point of the 4:3 card crop.
+- The file must be an SVG with `viewBox="0 0 600 400"`, no scripts, styles,
+  images, links, or event attributes, and only palette tokens for colors. The
+  compiler and `pnpm author:preflight` run the same validator
+  (`src/modules/blog/infrastructure/cover.ts`); a violation fails the compile or
+  blocks preflight with a message naming the offending element or value.
+- The compiler inlines the SVG's inner markup, with every `id` renamed to
+  `cover-<slug>-<id>`, into the compiled post (`cover: { svg, alt, focus }`).
+  Nothing is copied to `public/posts/`.
+- The full 3:2 cover appears in the post page header after the description. Post
+  cards show a 4:3 crop around `focus`.
+
+## Figures
+
+Three fenced blocks turn YAML into a figure at build time
+([ADR-023](../decisions/ADR-023-post-figure-kit.md)). Each compiles to a
+`<figure>`; an invalid block fails `pnpm compile` (and blocks
+`pnpm author:preflight`) with a message naming the post, the fence, and the
+field. A fence cannot be used to write raw HTML or styles into a post.
+
+### Choosing a form
+
+| The reader needs…                                        | Use                                         |
+| -------------------------------------------------------- | ------------------------------------------- |
+| A mechanism they can operate, as its inputs change       | `figure` — the first choice when one exists |
+| Magnitudes compared across categories                    | `chart` — `bar`                             |
+| One quantity changing over an ordered axis               | `chart` — `line`                            |
+| Structure or flow: what connects to what, in what order  | `diagram`                                   |
+| A handful of exact values, or more than seven categories | A table                                     |
+| One number                                               | A sentence. One number is not a chart.      |
+
+- One point per figure. If the caption needs "and", it is two figures.
+- The text carries the argument; a reader who skips the figure still follows.
+- Never a dual axis, 3D, a pie, or decoration. Every mark is data or a label.
+
+### Captions
+
+Every fence takes an optional `caption`. It becomes the `<figcaption>`, and the
+site numbers captions "Figure N." in order across the post, so write only the
+takeaway (what the reader should notice), never "Figure 1:". Captions are plain
+text.
+
+### `chart`
+
+Single-series bar and line charts. Multi-series charts are not supported yet;
+use two charts or a table until a post needs one.
+
+| Field     | Required | Meaning                                                     |
+| --------- | -------- | ----------------------------------------------------------- |
+| `type`    | yes      | `bar` or `line`                                             |
+| `title`   | yes      | Names the chart (the table's caption for `bar`)             |
+| `labels`  | yes      | Non-empty list of strings                                   |
+| `values`  | yes      | Finite numbers, one per label; `bar` values must be `>= 0`  |
+| `unit`    | no       | Appended as written to every printed value (`" ms"`, `"%"`) |
+| `max`     | no       | `bar` only: scale maximum, at least the largest value       |
+| `caption` | no       | Takeaway, see above                                         |
+| `source`  | no       | Plain text, printed as "source: …" under the chart          |
+
+````md
+```chart
+type: bar
+title: p99 latency by region
+labels: [eu, us, ap]
+values: [84, 112, 140]
+unit: " ms"
+caption: The farthest region pays most of its budget on the wire.
+source: load test, 2026-11
+```
+````
+
+`bar` renders a real table (label, value, and an `aria-hidden` block-meter bar
+drawn from zero); the table is the accessible form. `line` renders an
+`aria-hidden` drawing with the min and max value labels and the first and last
+label, plus the exact values in a `data` disclosure, so no value depends on the
+picture.
+
+### `diagram`
+
+A hand- or agent-drawn SVG beside the post, validated like a cover.
+
+| Field     | Required | Meaning                                                                    |
+| --------- | -------- | -------------------------------------------------------------------------- |
+| `src`     | yes      | Path to an `.svg` beside the post (in a draft: `assets/`)                  |
+| `alt`     | yes      | Non-empty; stands in for the drawing, see [imagery](./imagery.md#diagrams) |
+| `caption` | no       | Takeaway, see above                                                        |
+
+````md
+```diagram
+src: ./request-path.svg
+alt: A request passes the rate limiter, then the API, then the store.
+caption: Only the limiter can refuse a request before it costs anything.
+```
+````
+
+The SVG follows the cover rules (well-formed, no scripts, styles, images, links,
+or event attributes, palette tokens only) with two differences: the `viewBox` is
+free (four numbers) and `class` may only use the diagram classes listed in
+[`imagery.md`](./imagery.md#diagrams). Ids are renamed `diagram-<slug>-<n>-<id>`
+so several diagrams share a page.
+
+### `figure`
+
+An interactive figure: a framework-free custom element loaded only when it nears
+the viewport.
+
+| Field     | Required | Meaning                                                              |
+| --------- | -------- | -------------------------------------------------------------------- |
+| `name`    | yes      | A registered figure (`token-bucket`); unknown names list the known   |
+| `alt`     | yes      | One or two sentences that stand in for the figure without JavaScript |
+| `guide`   | yes      | At least two strings: what to do, and what to notice                 |
+| `caption` | no       | Takeaway, see above                                                  |
+| other     | no       | Any other scalar key becomes an attribute on the element             |
+
+Attribute names match `^[a-z][a-z0-9-]*$` and may not start with `on` or be
+`style`; values are escaped.
+
+````md
+```figure
+name: token-bucket
+alt: A bucket of eight tokens. Each request spends one; a tick returns two.
+guide:
+  - Press request until the bucket is empty, then press it once more.
+  - Notice that a refused request changes nothing but the refused count.
+capacity: 8
+refill: 2
+caption: A burst drains the bucket, but the refill rate is what is sustained.
+```
+````
+
+Without JavaScript the reader gets the `alt` text and the guide; on paper the
+current state prints and the controls are hidden. `token-bucket` takes
+`capacity` (default 8) and `refill` (tokens per tick, default 2).
+
+#### Adding an interactive figure
+
+1. Add its name to `FIGURE_NAMES` in `src/modules/blog/domain/figures.ts`.
+2. Add `presentation/figures/<name>.ts` (plus a CSS Module) that defines the
+   custom element `soc-<name>` once, with no framework, in the light DOM,
+   deterministic, keyboard operable, and announcing changes in a polite live
+   region.
+3. Add the name to the loader map in `presentation/post-figures.tsx`; the map is
+   typed by `FigureName`, so a name without a module does not compile.
+4. Add `<name>.test.tsx` that drives the element through the DOM.
+
 ## Markdown body rules
 
 - **Start at `h2`.** A single leading `h1` is stripped from the rendered body
@@ -248,6 +418,8 @@ lower-cased with runs of non-alphanumerics collapsed to `-`
   whose `src` values are `/posts/<slug>/...`. External URLs, data URIs, and
   `/`-rooted paths are left untouched.
 - **Blockquotes** render with the phosphor rail styling; nesting is supported.
+- **Figures** are the fences `chart`, `diagram`, and `figure`; see
+  [Figures](#figures).
 
 ## Local workflow
 
@@ -283,8 +455,12 @@ it does not build against the released code, the deploy fails visibly.
 Compilation is orchestrated by `src/modules/blog/infrastructure/compiler/`:
 
 - `compile.ts` — walks `raw/**`, writes `compiled/index.ts`, copies assets.
-- `pipeline.ts` — remark-parse → remark-gfm → remark-rehype → Shiki → assets →
-  headings → rehype-stringify.
+- `compile-post.ts` — compiles one post: front matter, cover, body.
+- `pipeline.ts` — remark-parse → remark-gfm → remark-rehype → figure fences →
+  Shiki → assets → headings → rehype-stringify.
+- `figures.ts` — validates and renders the `chart`, `diagram`, and `figure`
+  fences (shared with preflight); one renderer per fence in `fence-chart.ts`,
+  `fence-diagram.ts`, and `fence-figure.ts`, over `fence-spec.ts`.
 - `reading-time.ts` — reading-time estimation stored on each post.
 - `headings.ts` — heading anchors, permalinks, and TOC extraction.
 - `assets.ts` — relative image resolution, `<picture>`/`src` rewrite,

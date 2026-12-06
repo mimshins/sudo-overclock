@@ -33,19 +33,19 @@ markdown, its assets, or the compiler changed.
 
 ## Commands
 
-| Command                        | What it does                                                                                  |
-| ------------------------------ | --------------------------------------------------------------------------------------------- |
-| `pnpm dev`                     | Start the Next.js dev server.                                                                 |
-| `pnpm compile`                 | Compile `content/raw/**` → `content/compiled/index.ts`; optimize assets into `public/posts/`. |
-| `pnpm build`                   | `pnpm compile` (when stale), then Next.js static export to `out/`.                            |
-| `pnpm test`                    | All tests (`vitest run`; `node` and `ui` projects). `pnpm exec vitest` watches.               |
-| `pnpm check:lint`              | `oxlint` + `stylelint` + `oxfmt --check`. Run before committing (pre-push runs it).           |
-| `pnpm format`                  | Auto-fix (`oxfmt --write` + `oxlint --fix` + `stylelint --fix`).                              |
-| `pnpm author:new <slug>`       | Scaffold a draft in `content/drafts/<slug>/`.                                                 |
-| `pnpm author:preflight <slug>` | Validate a draft; non-zero exit on failure.                                                   |
-| `pnpm author:publish <slug>`   | Move a ready draft to `content/raw/<slug>/`.                                                  |
-| `pnpm brand:icons`             | Regenerate `src/app/apple-icon.png` from `src/app/icon.svg`.                                  |
-| `pnpm brand:backgrounds`       | Regenerate the procedural `public/about/bg.jpg` and `public/reading/bg.jpg` sources.          |
+| Command                        | What it does                                                                                                                 |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm dev`                     | Start the Next.js dev server.                                                                                                |
+| `pnpm compile`                 | Compile `content/raw/**` → `content/compiled/index.ts`; optimize assets into `public/posts/`.                                |
+| `pnpm build`                   | `pnpm compile` (when stale), then Next.js static export to `out/`.                                                           |
+| `pnpm test`                    | All tests (`vitest run`; `node` and `ui` projects). `pnpm exec vitest` watches.                                              |
+| `pnpm check:lint`              | `oxlint --deny-warnings` + `stylelint` + `oxfmt --check`; a lint warning fails it. Run before committing (pre-push runs it). |
+| `pnpm format`                  | Auto-fix (`oxfmt --write` + `oxlint --fix` + `stylelint --fix`).                                                             |
+| `pnpm author:new <slug>`       | Scaffold a draft in `content/drafts/<slug>/`.                                                                                |
+| `pnpm author:preflight <slug>` | Validate a draft; non-zero exit on failure.                                                                                  |
+| `pnpm author:publish <slug>`   | Move a ready draft to `content/raw/<slug>/`.                                                                                 |
+| `pnpm brand:icons`             | Regenerate `src/app/apple-icon.png` from `src/app/icon.svg`.                                                                 |
+| `pnpm brand:backgrounds`       | Regenerate the procedural `public/about/bg.jpg` source.                                                                      |
 
 ## Local workflow
 

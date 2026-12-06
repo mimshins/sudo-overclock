@@ -22,36 +22,49 @@ context/DI wired in `app/`).
 
 ### Shared primitives — `src/shared/ui/`
 
-| Component           | Props                                                                                                                          | Notes                                                                              |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------- |
-| `Button`            | `variant: ghost\|outlined\|filled\|soft`, `color: neutral\|phosphor\|positive\|negative\|warn\|info`, `size: sm\|md\|lg`, `as` | Base UI button, polymorphic; `size` sets padding and type (sm caption, md/lg body) |
-| `Heading`           | `size: h1…h6`, `variant: default\|muted\|phosphor`, `glow`                                                                     | Polymorphic, defaults to `h2`                                                      |
-| `Paragraph`         | `size: body1\|body2`, `variant: default\|muted`                                                                                | Body copy                                                                          |
-| `Lead`              | `size: subheading1\|subheading2`, `variant: default\|muted\|phosphor`                                                          | Intro/standfirst paragraphs                                                        |
-| `Caption`           | `variant: default`, `uppercase`                                                                                                | Small labels                                                                       |
-| `Leader`            | `as` (default `div`; `h2` for section heads), `children` (label)                                                               | `──── label ────` ASCII section title                                              |
-| `Tag`               | `active`, `onClick`                                                                                                            | Chip; a `<button>` with `aria-pressed` when `onClick` is set                       |
-| `Kbd`               | `variant: default\|phosphor`                                                                                                   | Keyboard key                                                                       |
-| `InlineCode`        | `variant: default\|phosphor`                                                                                                   | Inline code snippet                                                                |
-| `CodeBlock`         | `language`, `filename`                                                                                                         | Framed `<pre>` with optional header chips                                          |
-| `Blockquote`        | `cite`                                                                                                                         | Quote with a phosphor marker (`aria-hidden`) and nesting support                   |
-| `List` / `ListItem` | `ordered`, `tight`, `as`                                                                                                       | `ul`/`ol` and `li` wrappers; both polymorphic                                      |
-| `PhosphorField`     | `src`, `glowOnHover`                                                                                                           | Client canvas dot field (procedural or image); see notes below                     |
+| Component           | Props                                                                                                                          | Notes                                                                                                                                                                                                        |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `Button`            | `variant: ghost\|outlined\|filled\|soft`, `color: neutral\|phosphor\|positive\|negative\|warn\|info`, `size: sm\|md\|lg`, `as` | Base UI button, polymorphic; draws its own `[` `]` (`data-slot="button-bracket"`, `aria-hidden`) around a `button-label` slot, so pass the bare label; `size` sets padding and type (sm caption, md/lg body) |
+| `Heading`           | `size: h1…h6`, `variant: default\|muted\|phosphor`, `glow`                                                                     | Polymorphic, defaults to `h2`                                                                                                                                                                                |
+| `Paragraph`         | `size: body1\|body2`, `variant: default\|muted`                                                                                | Body copy                                                                                                                                                                                                    |
+| `Lead`              | `size: subheading1\|subheading2`, `variant: default\|muted\|phosphor`                                                          | Intro/standfirst paragraphs                                                                                                                                                                                  |
+| `Caption`           | `variant: default`, `uppercase`                                                                                                | Small labels                                                                                                                                                                                                 |
+| `Leader`            | `as` (default `div`; `h2` for section heads), `children` (label)                                                               | `──── label ────` ASCII section title                                                                                                                                                                        |
+| `Tag`               | `active`, `onClick`                                                                                                            | Chip; a `<button>` with `aria-pressed` when `onClick` is set                                                                                                                                                 |
+| `Kbd`               | `variant: default\|phosphor`                                                                                                   | Keyboard key                                                                                                                                                                                                 |
+| `InlineCode`        | `variant: default\|phosphor`                                                                                                   | Inline code snippet                                                                                                                                                                                          |
+| `CodeBlock`         | `language`, `filename`                                                                                                         | Framed `<pre>` with optional header chips                                                                                                                                                                    |
+| `Blockquote`        | `cite`                                                                                                                         | Quote with a phosphor marker (`aria-hidden`) and nesting support                                                                                                                                             |
+| `List` / `ListItem` | `ordered`, `tight`, `as`                                                                                                       | `ul`/`ol` and `li` wrappers; both polymorphic                                                                                                                                                                |
+| `Glyph`             | `name: arrow\|block\|dot\|external\|ring`                                                                                      | Decorative pixel glyph (5 × 5 grid, `aria-hidden`); add a glyph to its `GLYPHS` table when a use needs one                                                                                                   |
+| `Card`              | `as` (default `div`)                                                                                                           | Glass surface with corner brackets; rendered as a link (`as={Link}`, `as="a"`) its corners light and step outward on hover and focus                                                                         |
+| `PhosphorField`     | `src`, `glowOnHover`                                                                                                           | Client canvas dot field (procedural or image); see notes below                                                                                                                                               |
 
 All primitives are polymorphic where it makes sense and expose a
 `data-slot="<name>"` hook.
 
 `PhosphorField` notes:
 
-- **`src`** is preloaded from the document head (`react-dom` `preload`) and
-  decoded once per page load; remounts (client navigation, theme changes) reuse
-  the decoded image and its grid samples.
-- **Resizes** are coalesced (150ms settle). A container that only gets shorter
-  at the same width (a mobile toolbar sliding in) skips the rebuild and crops
-  the existing field with `object-fit: cover`; any other change rebuilds at the
-  new size. A real rebuild keeps every surviving dot in place (dot traits are
-  seeded by grid position) and never replays the pop-in reveal, which plays once
-  per mount.
+- **Markup:** a `phosphor-field-frame` wrapper spans the page's `<main>`; the
+  `phosphor-field` canvas inside it is `position: sticky` and at most `100lvh`
+  tall, so the page scrolls over a backdrop whose size and dot count never grow
+  with the page ([ADR-020](../decisions/ADR-020-phosphor-field-budget.md)).
+- **Start:** the session starts after the document's `load` event (at once on a
+  client navigation), so the field never competes with first paint or hydration.
+- **`src`** is preloaded from the document head at low fetch priority
+  (`react-dom` `preload`) and decoded once per page load; remounts (client
+  navigation, theme changes) reuse the decoded image and its grid samples.
+- **Paint budget:** the image field pops in by painting only each frame's new
+  dots, and a drift repaint spends at most 4ms per frame on the offscreen layer
+  before it is shown. A device that cannot finish a repaint in 12 frames stops
+  drifting and keeps the still field. The home loop steps at 60fps at most
+  (30fps for the touch swell) and repaints only when something changed.
+- **Resizes** are coalesced (150ms settle). A canvas that only gets shorter at
+  the same width (a mobile toolbar sliding in) skips the rebuild and crops the
+  existing field with `object-fit: cover`; any other change rebuilds at the new
+  size. A real rebuild keeps every surviving dot in place (dot traits are seeded
+  by grid position) and never replays the pop-in reveal, which plays once per
+  mount.
 - **`glowOnHover`** follows a fine hovering pointer
   (`(hover: hover) and (pointer: fine)`). Elsewhere (touch screens) a rolling
   swell lights the dots instead: a bending crest sweeps across the field about
@@ -62,31 +75,45 @@ All primitives are polymorphic where it makes sense and expose a
 
 ### Blog components — `src/modules/blog/presentation/`
 
-| Component         | Kind   | Role                                                                                                                    |
-| ----------------- | ------ | ----------------------------------------------------------------------------------------------------------------------- |
-| `PostList`        | server | Renders `PostSummary[]` as post cards; empty state included                                                             |
-| `PostHeader`      | server | Post title block: slug leader, `Heading as="h1" glow`, date + reading time, description                                 |
-| `PostBody`        | server | Prose wrapper around the compiled post HTML                                                                             |
-| `PostImages`      | client | Wraps post images in a skeleton frame + fade-in (progressive)                                                           |
-| `TableOfContents` | client | TOC list with its own "on this page" caption + scroll-spy (`aria-current="location"`); renders nothing without headings |
-| `PostFilter`      | client | Tag filter + sort toolbar for the blog index                                                                            |
-| `CodeCopy`        | client | Adds `[ copy ]` → `[ copied ]` buttons to post code blocks; announces the copy in a polite live region                  |
+| Component         | Kind   | Role                                                                                                                                                                                                                                                                                   |
+| ----------------- | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `PostList`        | server | Renders `PostSummary[]` as linked `Card`s (title, date, description, tags, and a 4:3 cover crop hidden from assistive tech when the post has a cover); empty state included. `titleAs: h2\|h3` sets the card title level; `lead` makes the first card larger with its whole cover      |
+| `PostHeader`      | server | Post title block: slug leader, `Heading as="h1" glow`, date + reading time, description, and the full cover when the post has one                                                                                                                                                      |
+| `PostCover`       | server | Inlines a post's SVG cover (`data-slot="post-cover"`, `role="img"`, alt as its name); `crop: full\|thumb` picks the 3:2 canvas or a 4:3 window slid to the cover's `focus`                                                                                                             |
+| `PostBody`        | server | Prose wrapper around the compiled post HTML                                                                                                                                                                                                                                            |
+| `PostImages`      | client | Wraps post images in a skeleton frame + fade-in (progressive)                                                                                                                                                                                                                          |
+| `TableOfContents` | client | TOC list with its own "on this page" caption + scroll-spy (`aria-current="location"`); each entry has a pixel marker on a dotted rail (`data-state`: `ahead`, `read`, `current`) and the caption row a block meter of page progress, both decorative; renders nothing without headings |
+| `PostFilter`      | client | Tag filter + sort toolbar for the blog index                                                                                                                                                                                                                                           |
+| `CodeCopy`        | client | Adds `[ copy ]` → `[ copied ]` buttons to post code blocks; announces the copy in a polite live region                                                                                                                                                                                 |
+| `PostFigures`     | client | Renders nothing; when a `[data-figure]` in the post body nears the viewport it imports that figure's module, which defines its custom element (today `soc-token-bucket`, in `presentation/figures/`). Until then, and without JavaScript, the compiled fallback text and guide stay    |
+| `PostEnhancers`   | server | Mounts `CodeCopy`, `PostImages`, and `PostFigures` together; the post page renders it once beside `PostBody`                                                                                                                                                                           |
 
 `blog-module.ts` is the module's server-safe composition root. It wires the
 compiled-content adapter into the application services and exports
 `blogServices`, which server pages import directly at build time.
 
+### Projects components — `src/modules/projects/presentation/`
+
+| Component     | Kind   | Role                                                                                                                                                           |
+| ------------- | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ProjectList` | server | Renders `Project[]` as `Card`s linking to each repository: name, status (glyph + word), summary, stack, repo path. `titleAs: h2\|h3` sets the card title level |
+
+`projects-module.ts` exports the `projects` shown on `/projects/`, in display
+order. To add, reorder, or re-status one, edit
+`src/modules/projects/content/projects.ts`.
+
 ### App shell — `src/app/`
 
-| Component     | Kind   | Role                                                                                                                                             |
-| ------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `SiteHeader`  | client | Brand, primary nav, responsive menu (Esc closes + refocus)                                                                                       |
-| `SiteFooter`  | server | Copyright, ASCII tagline, social links                                                                                                           |
-| `LinkButton`  | client | `Button` rendered `as={Link}` (functions can't cross RSC)                                                                                        |
-| `CoverImage`  | server | Book cover image for the reading list                                                                                                            |
-| `NotFound`    | server | 404 page (`not-found.tsx`); exported as `404.html`                                                                                               |
-| `SkipLink`    | server | "skip to content" link to `#main` (`data-slot="skip-link"`)                                                                                      |
-| `ThemeToggle` | client | `[ light ]` / `[ dark ]`: names the theme it switches to (`aria-label` "switch to … theme"); stores the choice, follows the OS until one is made |
+| Component                  | Kind   | Role                                                                                                                                                         |
+| -------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `SiteHeader`               | client | Brand (`BrandMark` + wordmark, never wraps), primary nav, responsive menu below 720px (Esc closes + refocus)                                                 |
+| `BrandMark`                | server | The pixel brand mark (`data-slot="brand-mark"`, `aria-hidden`); its cursor arrives once on load                                                              |
+| `HomeHero` / `HomeSection` | server | The home page's parts (`home-sections.tsx`): the hero, and a section made of a `Leader as="h2"`, its children, and an "all …" ghost button                   |
+| `SiteFooter`               | server | Copyright, ASCII tagline, social links                                                                                                                       |
+| `LinkButton`               | client | `Button` rendered `as={Link}` (functions can't cross RSC)                                                                                                    |
+| `NotFound`                 | server | 404 page (`not-found.tsx`); exported as `404.html`                                                                                                           |
+| `SkipLink`                 | server | "skip to content" link to `#main` (`data-slot="skip-link"`)                                                                                                  |
+| `ThemeToggle`              | client | `light` / `dark` in a ghost `Button`: names the theme it switches to (`aria-label` "switch to … theme"); stores the choice, follows the OS until one is made |
 
 ### `Leader`
 
@@ -97,7 +124,7 @@ uppercase caption type, the label a bold phosphor tab, tertiary rules.
 - **Slots:** `leader` (root), `leader-rule` (each rule, `aria-hidden`),
   `leader-label` (the label — the only text exposed to assistive tech).
 - **Element:** a `div` above a page `h1`; `as="h2"` when it is the heading of a
-  section (about and reading panels).
+  section (about panels).
 - **Styling:** local `--leader-size`, `--leader-font-weight`,
   `--leader-letter-spacing`, `--leader-label-color`, `--leader-plate`, and
   `--leader-rule-color`; the rules drop letter-spacing so the box-drawing cells

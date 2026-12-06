@@ -2,7 +2,7 @@
 description:
   Layering, boundaries, and decisions an agent must not "fix". Read before
   changing structure, adding files, or moving code.
-last-verified: 2026-10-09
+last-verified: 2026-12-06
 ---
 
 # Architecture (agent context)
@@ -21,6 +21,8 @@ folder, `import/no-cycle`). This note is orientation around them.
   composition file.
 - Imports: relative inside a module; aliases only inside `src/shared/**`;
   aliases across modules.
+- A module has only the layers it needs: `modules/projects/` is `domain/` +
+  `content/` + `presentation/` on purpose. Do not add a pass-through service.
 
 ## Decisions not to "fix"
 
@@ -41,3 +43,7 @@ folder, `import/no-cycle`). This note is orientation around them.
 - Post templates live in the authoring module, not `.ai/`, so the CLI works
   without AI tooling
   ([ADR-008](../../decisions/ADR-008-agent-agnostic-knowledge-layer.md)).
+- The site stays on Next.js; do not migrate frameworks. New interactive pieces
+  are written without React where natural (custom element or plain DOM code,
+  loaded on demand, like the figure kit)
+  ([ADR-024](../../decisions/ADR-024-stay-on-nextjs.md)).

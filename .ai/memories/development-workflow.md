@@ -2,7 +2,7 @@
 description:
   Commands, gates, and the change workflow. Read before starting work and before
   handing off.
-last-verified: 2026-10-09
+last-verified: 2026-12-06
 ---
 
 # Development workflow
@@ -15,7 +15,8 @@ contribution flow: [`CONTRIBUTING.md`](../../CONTRIBUTING.md).
   ([design-a-feature](../skills/design-a-feature/SKILL.md)); otherwise implement
   directly.
 - Verify: `pnpm check:lint` + `pnpm test`; `pnpm build` when the compiler,
-  content, or app changed.
+  content, or app changed. oxlint runs with `--deny-warnings`: a warning fails
+  the check, so restructure rather than leave one.
 - `pnpm install` sets `core.hooksPath=.githooks`; `pre-push` runs
   `pnpm check:lint` and `pnpm test`. Never bypass with `--no-verify` unless the
   author asks.

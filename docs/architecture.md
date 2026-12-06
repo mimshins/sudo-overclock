@@ -37,6 +37,12 @@ src/
                           content/drafts/   — in-progress posts (excluded from build)
 ```
 
+A module has only the layers it needs. `modules/blog/` has all of them.
+`modules/projects/` is a hand-maintained list with no use cases, so it is
+`domain/` (the `Project` type), `content/projects.ts` (the list), and
+`presentation/` (`ProjectList`, plus `projects-module.ts`, the composition file
+that hands the list to `app/`); add `application/` when it gains logic.
+
 ## Module Boundaries (DDD / Clean Architecture)
 
 - **Inner layers never import outer layers.** `domain/` is the most inner,
@@ -123,14 +129,32 @@ Drafts live in `modules/blog/content/drafts/<slug>/` — a sibling of `raw/`. Th
 compiler globs only `raw/**`, so drafts are excluded from the build for free.
 See [`docs/authoring.md`](./authoring.md).
 
-Pipeline stages: `compile.ts` orchestrates and reads front matter through
-`../frontmatter.ts` (shared with the authoring CLI; YAML 1.2 via `yaml`, so
-unquoted dates stay strings); `pipeline.ts` runs remark-parse → remark-gfm →
-remark-rehype → Shiki → assets → headings → rehype-stringify; `reading-time.ts`
-estimates reading time; `headings.ts` adds anchors and TOC; `assets.ts` resolves
-and rewrites images; `image-optimizer.ts` hashes and encodes them;
-`image-store.ts` / `image-sidecar.ts` keep encoded variants between runs;
-`concurrency.ts` bounds the CPU-bound work.
+Pipeline stages: `compile.ts` orchestrates (walks `raw/**`, schedules posts,
+writes the compiled module); `compile-post.ts` compiles one post and reads its
+front matter through `../frontmatter.ts` (shared with the authoring CLI; YAML
+1.2 via `yaml`, so unquoted dates stay strings); `pipeline.ts` runs remark-parse
+→ remark-gfm → remark-rehype → figure fences → Shiki → assets → headings →
+rehype-stringify; `reading-time.ts` estimates reading time; `headings.ts` adds
+anchors and TOC; `assets.ts` resolves and rewrites images; `image-optimizer.ts`
+hashes and encodes them; `image-store.ts` / `image-sidecar.ts` keep encoded
+variants between runs; `concurrency.ts` bounds the CPU-bound work. An optional
+`cover` front matter block is resolved by `compile-post.ts` and run through
+`../cover.ts`, a pure validator shared with the authoring preflight: it parses
+the SVG (happy-dom), rejects forbidden elements and attributes, locks every
+paint value to the semantic-token allow-list, requires `viewBox="0 0 600 400"`,
+and namespaces ids. The result is stored on the compiled post as
+`cover: { svg, alt, focus }` and mapped to `Post.frontmatter.cover` /
+`PostSummary.cover`
+([ADR-022](../decisions/ADR-022-phosphor-collage-covers.md)). `figures.ts` turns
+the `chart`, `diagram`, and `figure` fenced blocks (YAML) into `<figure>` markup
+(one renderer per fence in `fence-chart.ts`, `fence-diagram.ts`, and
+`fence-figure.ts`, over the shared spec helpers in `fence-spec.ts`) and swaps
+them into the tree as raw nodes — the only raw nodes the pipeline emits, since
+raw HTML in markdown is still dropped. Diagrams reuse the cover validator with a
+free `viewBox` and a fixed class list; interactive figure names come from the
+pure registry in `domain/figures.ts`, and the presentation layer loads each
+figure's custom element on demand
+([ADR-023](../decisions/ADR-023-post-figure-kit.md)).
 
 Two compiler-level details are worth knowing. **Shiki grammars load lazily**:
 the highlighter starts with none, and each post's fences are scanned
@@ -297,7 +321,9 @@ belong in `globals.css` only.
 ## Static Generation
 
 Next.js is configured for Static Site Generation (SSG). All blog content is
-pre-rendered at build time.
+pre-rendered at build time. The site stays on Next.js
+([ADR-024](../decisions/ADR-024-stay-on-nextjs.md)); the ADR lists what would
+reopen that.
 
 ### Page metadata and share cards
 
@@ -353,10 +379,10 @@ as part of `pnpm check:lint`.
 Tests run on **Vitest** (`pnpm test`, wireit-cached) in two projects defined in
 `vitest.config.ts` ([ADR-013](../decisions/ADR-013-component-testing.md)):
 
-| Project | Files               | Environment | For                                                 |
-| ------- | ------------------- | ----------- | --------------------------------------------------- |
-| `node`  | `src/**/*.test.ts`  | Node        | compiler, authoring CLI, image store, domain logic  |
-| `ui`    | `src/**/*.test.tsx` | happy-dom   | components, with React Testing Library and jest-dom |
+| Project | Files                                   | Environment | For                                                                     |
+| ------- | --------------------------------------- | ----------- | ----------------------------------------------------------------------- |
+| `node`  | `src/**/*.test.ts`, `test/**/*.test.ts` | Node        | compiler, authoring CLI, image store, domain logic; git hooks (`test/`) |
+| `ui`    | `src/**/*.test.tsx`                     | happy-dom   | components, with React Testing Library and jest-dom                     |
 
 - Tests live beside the code they cover.
 - Component tests query the way a reader does — by role, accessible name, label,
@@ -381,4 +407,16 @@ Tests run on **Vitest** (`pnpm test`, wireit-cached) in two projects defined in
   ([ADR-004](../decisions/ADR-004-post-asset-pipeline.md)); a multi-width
   `srcset` is future work.
 - Code-split components where appropriate.
-- Minimize client-side JavaScript.
+- Minimize client-side JavaScript. A new interactive piece is written without
+  React where that is natural (a custom element or plain DOM code, loaded on
+  demand, like the figure kit), so the framework is never the reason a page
+  ships more script ([ADR-024](../decisions/ADR-024-stay-on-nextjs.md)).
+- The background `PhosphorField` runs on a budget
+  ([ADR-020](../decisions/ADR-020-phosphor-field-budget.md)): its canvas is a
+  sticky backdrop at most one viewport tall, it starts after `load`, its paint
+  work is capped per frame, and touch devices drop the backdrop blur and the
+  blended grain around it. Anything new that animates behind content follows the
+  same rule: cost bounded by the viewport, never by the page.
+- Fonts are self-hosted through `src/app/fonts.ts`. Only the faces every page
+  needs are preloaded (the display face and upright JetBrains Mono); the italic
+  loads on first use.

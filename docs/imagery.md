@@ -91,6 +91,68 @@ other three are drawn in.
   Mono), lowercase, duo-color, box-drawing or 1 px lines, ASCII arrows where
   they read well.
 
+## Post covers (phosphor collage)
+
+Post covers use a fifth style, **phosphor collage**, and it is used for post
+covers only. A cover is a 600 × 400 inline SVG composed from the article it
+fronts: cut and torn paper polygons, a halftone dot pattern, a grid-paper
+pattern, pixel squares, one hand-drawn line, and rotated label strips. What
+stays constant across posts is the material, never the layout.
+
+Unlike duo-color, a collage uses the semantic paper and ink tokens together
+(`--color-phosphor` is the one lit thing; the rest is paper and neutral ink), so
+it is the one place a neutral ink and phosphor share an image. Colors are locked
+to a token allow-list and validated at compile time, so a cover follows the
+theme toggle and cannot drift off-palette.
+
+- **Derive, don't decorate:** the picture is the mechanism the post explains
+  (mechanism → silhouette → artifacts → one lit thing → swap test → shelf test).
+  The method and the exact constraints live in the
+  [cover-art skill](../.ai/skills/cover-art/SKILL.md).
+- **Words:** only two or three artifacts lifted from the post (a number, a term,
+  a status code), set in the mono face.
+- **Alt text** is required in front matter and carries the meaning; text drawn
+  inside the SVG is not content.
+- Front matter, file location, and where covers appear:
+  [`authoring.md`](./authoring.md#cover). Decision:
+  [ADR-022](../decisions/ADR-022-phosphor-collage-covers.md).
+
+## Diagrams
+
+A post `diagram` fence inlines an SVG drawn for the post
+([`authoring.md`](./authoring.md#diagram),
+[ADR-023](../decisions/ADR-023-post-figure-kit.md)). It is structure or flow,
+not a picture: a few labelled boxes and the arrows between them.
+
+- **Canvas** is free (any four-number `viewBox`) but drawn on the pixel grid:
+  coordinates in multiples of 4 or 8, strokes of one unit, square corners. It
+  scales to the column width, so keep text at one size and short.
+- **At most about eight nodes.** More than that is two diagrams or a table.
+- **Palette lock** is the cover allow-list (`--color-phosphor`,
+  `--color-on-phosphor`, `--color-foreground[-secondary|-tertiary]`,
+  `--color-background[-elevated|-raised|-tint]`), plus `none`, `currentColor`,
+  and `url(#id)`; the same forbidden elements and attributes apply. Mostly you
+  set no colors at all and let the classes below do it.
+- **Classes** are the only `class` values allowed:
+
+  | Class    | Looks like                                                         |
+  | -------- | ------------------------------------------------------------------ |
+  | `node`   | A box: elevated fill, tertiary 1px outline                         |
+  | `hot`    | With `node`: the one emphasised node, a phosphor outline           |
+  | `edge`   | A connector line: no fill, tertiary stroke                         |
+  | `dashed` | With `edge`: a dashed connector (optional or async paths)          |
+  | `head`   | An arrowhead: tertiary fill                                        |
+  | `label`  | Text in the foreground colour (unclassed text is secondary)        |
+  | `packet` | A path with `pathLength="1"`: a short phosphor dash steps along it |
+
+  `packet` is the only motion; it loops and is static under
+  `prefers-reduced-motion`. Use at most one or two.
+
+- **Alt text** is required and stands alone: say what connects to what and in
+  what order, in one or two sentences. Text drawn in the SVG is not content.
+- Drawn by hand or by the [illustrator](../.ai/agents/illustrator.md) under the
+  same palette lock as covers.
+
 ## Source images
 
 Photographs and other source images (including generated ones) are **raw
@@ -99,20 +161,20 @@ material**, not finished imagery:
 - Page backgrounds (`public/<route>/bg.jpg`) are sources for `PhosphorField`.
   They are 1536 × 1024, dark, graded toward phosphor green, with one clear
   subject and large dark areas. The visitor sees them only as dots.
-- A background relates to its page: the desk and terminal for the blog, an open
-  book with the line being read in inverse video for reading, a fingerprint
-  mid-scan (`whoami`) for about. Keep the subject near the center; tall pages
-  cover-crop the sides away, and the text column sits over frosted panels.
+- A background relates to its page: the desk and terminal for the blog, a
+  fingerprint mid-scan (`whoami`) for about. Keep the subject near the center:
+  the field cover-fits the source to the viewport, so narrow screens crop the
+  sides away, and the text column sits over glass panels.
 - Encode sources with mozjpeg at quality ~82 (about 100–200 KB). The 4 px dots
-  hide the artifacts, and the field preloads the source on every page.
+  hide the artifacts, and the field preloads the source (at low priority) on
+  every page that shows it.
 - Procedural sources ship with their generator so they can be regenerated: the
-  about and reading sources come from `scripts/brand/render-*-bg.ts` on the
-  shared CRT toolkit in `scripts/brand/raster.ts` (`pnpm brand:backgrounds`).
+  about source comes from `scripts/brand/render-about-bg.ts` on the shared CRT
+  toolkit in `scripts/brand/raster.ts` (`pnpm brand:backgrounds`).
 - A source must be licensed for this use; record where it came from in the
   change that adds it.
-- Do not show a source photo un-treated in the UI. The exceptions are product
-  imagery that must be recognisable (book covers on the reading page) and
-  screenshots in posts that document something real.
+- Do not show a source photo un-treated in the UI. The exception is screenshots
+  in posts that document something real.
 
 ## Posts
 
@@ -160,21 +222,22 @@ A new background source changes its cards automatically; rebuild and look at
 
 ## File conventions
 
-| Kind                         | Format                   | Where                                  |
-| ---------------------------- | ------------------------ | -------------------------------------- |
-| Icons, marks, pixel spots    | Inline SVG, 16 × 16 grid | Component code or `src/app/` (favicon) |
-| Post illustrations/diagrams  | SVG (preferred) or PNG   | `content/raw/<slug>/`                  |
-| Post photos/screenshots      | JPEG/PNG source          | `content/raw/<slug>/`                  |
-| Page background sources      | JPEG, 1536 × 1024        | `public/<route>/bg.jpg`                |
-| Product images (book covers) | JPEG, 2:3                | `public/reading/`                      |
-| Share cards (generated)      | PNG, 1200 × 630          | `<route>/og.png/route.tsx` → `out/`    |
+| Kind                        | Format                   | Where                                        |
+| --------------------------- | ------------------------ | -------------------------------------------- |
+| Icons, marks, pixel spots   | Inline SVG, 16 × 16 grid | Component code or `src/app/` (favicon)       |
+| Post illustrations/diagrams | SVG (preferred) or PNG   | `content/raw/<slug>/`                        |
+| Post photos/screenshots     | JPEG/PNG source          | `content/raw/<slug>/`                        |
+| Post covers                 | Inline SVG, 600 × 400    | `content/raw/<slug>/` (`assets/` in a draft) |
+| Page background sources     | JPEG, 1536 × 1024        | `public/<route>/bg.jpg`                      |
+| Share cards (generated)     | PNG, 1200 × 630          | `<route>/og.png/route.tsx` → `out/`          |
 
 Name files in kebab-case by content (`raft-log-replication.svg`), not by
 sequence (`p1.png`).
 
 ## Checklist
 
-- [ ] Uses one of the four styles, drawn in duo-color.
+- [ ] Uses one of the four styles, drawn in duo-color (post covers: phosphor
+      collage, see above).
 - [ ] Ink is phosphor (or neutral for low emphasis); ground is the page
       background; no second hue, no drop shadows, no gradients between colors.
 - [ ] Pixel art is grid-aligned and crisp (`crispEdges` / `pixelated`);

@@ -152,10 +152,14 @@ mark).
   small inline chrome; `--radius-full` only for tag/status pills. Other radius
   tokens exist but are not part of the identity.
 - Borders use `--border-width-thin` (1px) or `--border-width-thick` (2px:
-  quotes, the TOC rail, the key cap's bottom edge); stylelint rejects raw widths
-  outside `globals.css`.
+  quotes, the key cap's bottom edge); stylelint rejects raw widths outside
+  `globals.css`.
 - Fixed component sizes are tokens: `--size-control` (32px icon buttons),
-  `--size-cover-md` / `-sm` (96 / 72px book covers, 2:3).
+  `--size-glyph` (10px pixel glyphs: 2px cells on the 5 × 5 grid),
+  `--size-brand-mark` (18px header mark: 2px cells on its 9 rows),
+  `--size-thumb` (168px cover column of a post card), `--size-hero` (60svh: the
+  home hero's minimum height), `--size-chart` (480px: a line chart's drawing
+  width, one unit per pixel).
 
 ### Elevation and glow
 
@@ -205,7 +209,8 @@ mark).
   "read the blog"); toggles expose state (`aria-pressed`, `aria-expanded`);
   transient status (`[ copied ]`) is announced via a live region.
 - Every page's main landmark is `<main id="main">` (skip-link target).
-- Decorative layers (canvas, noise, prompt glyphs) are `aria-hidden`.
+- Decorative layers (canvas, noise, pixel glyphs, the brand mark, button
+  brackets) are `aria-hidden`.
 
 ## Theme
 
@@ -241,6 +246,25 @@ Rules:
 - Text selection is inverse video in both themes (`--color-selection-background`
   / `--color-selection-foreground`).
 
+## Print
+
+Paper is a third theme, defined once in the `@media print` block at the end of
+`globals.css`: black ink on white whichever theme is on screen. It restates only
+the base semantic tokens (foreground, background, border, glass, phosphor), so
+anything built on tokens prints correctly without its own print rules; code
+highlighting, covers, cards, and figures follow.
+
+- Dropped by slot: header, footer, skip link, the phosphor field, the post aside
+  (TOC), the blog filter toolbar, `[ copy ]` buttons, noise and scanlines. Glow,
+  shadows, animation, and backdrop blur are off.
+- In a post body, code blocks wrap instead of scrolling and external links print
+  their URL after the text.
+- Headings stay with what follows; figures, tables, quotes, code blocks, images,
+  list items, and cards are not split across pages.
+- A component needs its own `@media print` rule only for layout the tokens
+  cannot express (the post grid becomes one column; the home hero loses its
+  minimum height) or to hide a screen-only control.
+
 ## Layout
 
 - **Shell:** skip link → `SiteHeader` → `<main id="main">` → `SiteFooter`;
@@ -250,31 +274,55 @@ Rules:
   `gap: var(--spacing-md)`; order is leader → `Heading as="h1" size="h1" glow` →
   content capped at `--container-narrow` (42rem). Below 640px,
   `padding-inline: var(--spacing-md)`.
+- **Home:** the hero (leader, `h1`, command line, one filled and one soft
+  button) is at least `--size-hero` tall, so the field has most of the first
+  screen. Below it, sections capped at `--container-base` (56rem), each a
+  `Leader as="h2"`, a list, and a ghost "all …" button aligned to the end: the
+  three newest posts, then four projects.
+- **Blog index:** capped at `--container-base`. The first card in the current
+  order is the lead: a larger title and, when the post has a cover, the whole
+  cover beside the text instead of the 4:3 crop.
 - **Post page:** grid of `minmax(0, 1fr)` + a 16rem sticky aside (TOC) at
   `--container-wide`; below 64rem it collapses to one column with the aside
   first.
-- **Breakpoints:** use only `640px` (mobile) and `64rem` (post grid); `400px`
-  exists for one reading-page detail. Custom properties cannot be used in
-  `@media`, so these raw values are allowed in `@media` queries only.
+- **Breakpoints:** use only `640px` (mobile) and `64rem` (post grid). The header
+  alone collapses to its menu button at `720px`, because the brand, four links,
+  and the theme toggle stop fitting on one line just under 700px; the brand and
+  the links never wrap. Custom properties cannot be used in `@media`, so these
+  raw values are allowed in `@media` queries only.
 - **Background:** pages that show the phosphor field put `.noise` on `<main>`
   (it provides `position: relative` and `isolation`) and render `PhosphorField`
-  inside it. Keep the two together.
+  inside it. Keep the two together. The field is a sticky, viewport-sized
+  backdrop: the page scrolls over it.
+- **Touch devices** (`(hover: none) and (pointer: coarse)`) set
+  `--glass-filter: none` and composite the `.noise` grain without
+  `mix-blend-mode`: a backdrop blur or a blended layer over the animating field
+  is recomposited every frame, which older phone GPUs cannot afford
+  ([ADR-020](../decisions/ADR-020-phosphor-field-budget.md)). Glass fills must
+  therefore keep their contrast without the blur.
 
 ## Patterns
 
-| Pattern          | How it is built today                                                                                                         | Rule                                                                                                         |
-| ---------------- | ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| ASCII affordance | Bracketed lowercase labels: `[ home ]`, `[ read the blog ]`, `[ copy ]` → `[ copied ]`                                        | All actions and nav links; lowercase; one space inside brackets                                              |
-| Leader           | `Leader` primitive: `──── name.md ────` — rules in tertiary ink, the label a bold phosphor tab (`--color-on-phosphor`)        | Page and section heads (`as="h2"` for sections); filename-style label, written lowercase (CSS uppercases it) |
-| Floating button  | Soft `Button` (`variant="soft"`): frosted raised fill, no border; hover frosts with the tint; pressed is inverse video        | Bracketed actions that sit on content or the field (CTAs, sort, `[ copy ]`); bars stay text-only             |
-| Prompt glyph     | `>` before the brand and the active TOC item                                                                                  | Marks "current"/"command"; `aria-hidden`                                                                     |
-| Tag chip         | `Tag`: borderless pill with the floating button's frosted fill and hover; the active chip is inverse video (`aria-pressed`)   | Filters and taxonomy only                                                                                    |
-| Glitch           | Button hover chromatic shift; `.glitch-once` / `.glitch-on-hover` utilities                                                   | Button hover, the 404 heading, future hero/header moments; one-shot, never looping                           |
-| Scanlines        | `.scanlines` utility (`::after` gradient overlay, `--scanline-*`)                                                             | Hero and error surfaces only (today: 404); never behind long-form reading                                    |
-| Glow             | `Heading glow` (headings), `.phosphor-glow` utility (other text)                                                              | Emphasis on one element per view; never on body text or long-form reading                                    |
-| Glass panel      | Post cards, about/reading panels: `--color-glass-surface` (90% elevated) + `--glass-filter`; dividers use `--color-divider`   | Use the tokens; never mix your own translucency                                                              |
-| Phosphor field   | `PhosphorField` canvas: procedural (home) or image-sampled (blog/about/reading); touch screens get a rolling swell, not hover | Background only; one per page; `glowOnHover` only where the page is mostly empty                             |
-| Code             | `CodeBlock` / Shiki frames on `--color-background-elevated`, soft `[ copy ]` button (inverse once copied)                     | Every fence has a language                                                                                   |
+| Pattern            | How it is built today                                                                                                                                                                                                                         | Rule                                                                                                                                                                |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ASCII affordance   | Bracketed lowercase labels: `[ home ]`, `[ read the blog ]`, `[ copy ]` → `[ copied ]`. `Button` draws its own brackets in a quieter ink; they step outward on hover and inward on press. Nav links put theirs in `aria-hidden` spans         | All actions and nav links; lowercase. Brackets are chrome, never part of the accessible name: never type them into a `Button` label                                 |
+| Button hierarchy   | `filled` phosphor (inverse video) is the primary action; `soft` is secondary; `ghost` is for bars (header, footer). A trailing `Glyph` may follow the label. Disabled is a hatched plate with a tertiary-ink label, not a faded button        | At most one `filled` button in a view (today: home, 404). Hover styling sits under `@media (hover: hover)`; press feedback works everywhere                         |
+| Leader             | `Leader` primitive: `──── name.md ────` — rules in tertiary ink, the label a bold phosphor tab (`--color-on-phosphor`)                                                                                                                        | Page and section heads (`as="h2"` for sections); filename-style label, written lowercase (CSS uppercases it)                                                        |
+| Floating button    | Soft `Button` (`variant="soft"`): frosted raised fill, no border; hover frosts with the tint; pressed is inverse video                                                                                                                        | Bracketed actions that sit on content or the field (CTAs, sort, `[ copy ]`); bars stay text-only                                                                    |
+| Brand mark         | `BrandMark`: a pixel chevron, two fading trail bars, and a cursor block, before the wordmark in the header. The cursor arrives once on load (two steps of `--duration-slow`); reduced motion shows it in place                                | The brand only; `aria-hidden`. The favicon and the README lockup carry the same drawing ([ADR-021](../decisions/ADR-021-brand-mark.md))                             |
+| Pixel glyph        | `Glyph`: a 5 × 5 grid drawn as a crisp SVG path in `currentColor` at `--size-glyph`; the TOC markers (ring ahead, dot read, lit block current), project status, the arrow on a primary button and a hovered post card                         | Markers and status marks. Always `aria-hidden` beside text or state that says the same thing; never use a text character as an icon                                 |
+| Tag chip           | `Tag`: borderless pill with the floating button's frosted fill and hover; the active chip is inverse video (`aria-pressed`)                                                                                                                   | Filters and taxonomy only                                                                                                                                           |
+| Glitch             | Button hover chromatic shift; `.glitch-once` / `.glitch-on-hover` utilities                                                                                                                                                                   | Button hover, the 404 heading, future hero/header moments; one-shot, never looping                                                                                  |
+| Scanlines          | `.scanlines` utility (`::after` gradient overlay, `--scanline-*`)                                                                                                                                                                             | Hero and error surfaces only (today: 404); never behind long-form reading                                                                                           |
+| Glow               | `Heading glow` (headings), `.phosphor-glow` utility (other text)                                                                                                                                                                              | Emphasis on one element per view; never on body text or long-form reading                                                                                           |
+| Glass panel        | Cards, about panels: `--color-glass-surface` (90% elevated) + `--glass-filter` (no blur on touch devices); dividers use `--color-divider`                                                                                                     | Use the tokens; never mix your own translucency                                                                                                                     |
+| Card               | `Card`: glass surface, a `--color-divider` hairline, and four corner brackets in tertiary ink. On a linked card the corners turn phosphor and step outward on hover and focus, the same gesture as a button's brackets                        | Post and project cards. The whole card is one link; hover styling sits under `@media (hover: hover)`                                                                |
+| Post cover         | `PostCover`: the post's phosphor collage, inlined as SVG so it follows the theme; a 3:2 banner on the post, a 4:3 crop on its card                                                                                                            | Composed per [imagery](./imagery.md); a card hides its crop from assistive tech, the banner carries the alt text                                                    |
+| Chart              | `chart` fence, drawn at build time. Bar: a real table whose last cell is a row of block-meter cells, lit to `--chart-fill`. Line: a 2px polyline with a square mark per point at `--size-chart`, with the exact values in a `data` disclosure | Quantities in posts. One series; the table or the disclosure always carries the exact values, never the picture alone. See [authoring](./authoring.md)              |
+| Diagram            | `diagram` fence: an inline SVG that picks its look from a fixed class list (`node`, `hot`, `edge`, `dashed`, `head`, `label`, `packet`); packets step along an edge and stop under reduced motion                                             | Structure and flow in posts; palette-locked like covers; one `hot` node at most. See [imagery](./imagery.md)                                                        |
+| Interactive figure | `figure` fence: a custom element (`soc-<name>`) with bracket buttons, a polite live region, a static fallback, and a numbered guide; loaded only when it nears the viewport                                                                   | A mechanism the reader operates. Steps only on input, no timers; prints its current state without the controls ([ADR-023](../decisions/ADR-023-post-figure-kit.md)) |
+| Phosphor field     | `PhosphorField` canvas: procedural (home) or image-sampled (blog/about), a sticky viewport-sized backdrop; touch screens get a rolling swell, not hover                                                                                       | Background only; one per page; `glowOnHover` only where the page is mostly empty                                                                                    |
+| Code               | `CodeBlock` / Shiki frames on `--color-background-elevated`, soft `[ copy ]` button (inverse once copied)                                                                                                                                     | Every fence has a language                                                                                                                                          |
 
 Seven shared primitives (`Blockquote`, `CodeBlock`, `InlineCode`, `Kbd`, `Lead`,
 `List`, `Paragraph`) are currently unused by the app because post prose styles
@@ -351,6 +399,8 @@ Compose the standard page pattern (leader, glowing `h1`, narrow column); add
       visible text; state exposed.
 - [ ] Verified at desktop and ≤ 640px, in the dark **and** light themes; the
       theme contrast test passes.
+- [ ] Prints from tokens alone: no raw color that would vanish on white, no
+      screen-only control left on the page.
 - [ ] New tokens/variants/components documented here and in `components.md`.
 
 ## Known deviations
