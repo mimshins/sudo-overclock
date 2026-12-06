@@ -342,13 +342,14 @@
 }
 
 .prose :global([data-slot="chart-bar"]) {
+  --chart-bar-width: 55%;
   --chart-cell: var(--spacing-sm);
   --chart-gap: var(--border-width-thin);
   --chart-track: var(--color-border-secondary);
   --chart-lit: var(--color-phosphor);
 
   position: relative;
-  width: 55%;
+  width: var(--chart-bar-width);
   min-width: calc(var(--spacing-xl) * 4);
   padding: 0;
 }
@@ -378,6 +379,14 @@
 
   width: var(--chart-span);
   width: round(down, var(--chart-span), var(--chart-cell));
+}
+
+/* On a narrow screen the bar gives width back to the label, which otherwise
+   wraps one word per line. */
+@media (max-width: 640px) {
+  .prose :global([data-slot="chart-bar"]) {
+    --chart-bar-width: 35%;
+  }
 }
 
 /* Line chart: colors come from these classes only. */
