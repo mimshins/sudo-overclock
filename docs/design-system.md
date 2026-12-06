@@ -102,7 +102,8 @@ Two faces, never a third ([ADR-007](../decisions/ADR-007-display-typeface.md)):
   uses it.
 - **Body copy** uses `--color-text-body`: the foreground on dark, one ink step
   lighter (`--color-foreground-secondary`) on paper, so headings stay the
-  darkest ink. Prose paragraphs and lists cap at `--container-prose` (65ch).
+  darkest ink. Prose fills the post column: paragraphs, lists, and quotes are as
+  wide as the figures and code blocks around them.
 - **Smoothing** comes from `--font-smoothing-webkit` / `-moz`: `antialiased` on
   dark, the platform default on paper (antialiased thins dark-on-light text).
 - `h3`–`h6` (JetBrains Mono) are weight 700.

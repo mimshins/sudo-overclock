@@ -280,7 +280,6 @@
   --z-50: 50;
 
   /* === CONTAINER ========================================================== */
-  --container-prose: 65ch;
   --container-narrow: 42rem;
   --container-base: 56rem;
   --container-wide: 72rem;
@@ -835,7 +834,6 @@
   --z-50: var(--z-50);
 
   /* CONTAINER */
-  --container-prose: var(--container-prose);
   --container-narrow: var(--container-narrow);
   --container-base: var(--container-base);
   --container-wide: var(--container-wide);

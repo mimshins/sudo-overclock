@@ -91,13 +91,6 @@
 }
 
 /* --- Paragraphs & inline ------------------------------------------------ */
-.prose :global(p):not(:has(img)),
-.prose :global(ul),
-.prose :global(ol),
-.prose :global(blockquote) {
-  max-width: var(--container-prose);
-}
-
 .prose :global(p) {
   margin: 0 0 var(--spacing-md);
 }
