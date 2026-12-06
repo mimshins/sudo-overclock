@@ -1,8 +1,7 @@
 import { blogServices } from "@repo/modules/blog/presentation/blog-module";
-import { CodeCopy } from "@repo/modules/blog/presentation/code-copy";
 import { PostBody } from "@repo/modules/blog/presentation/post-body";
+import { PostEnhancers } from "@repo/modules/blog/presentation/post-enhancers";
 import { PostHeader } from "@repo/modules/blog/presentation/post-header";
-import { PostImages } from "@repo/modules/blog/presentation/post-images";
 import { TableOfContents } from "@repo/modules/blog/presentation/table-of-contents";
 import { notFound } from "next/navigation";
 
@@ -52,8 +51,7 @@ const PostPage = async ({ params }: PostPageProps) => {
       >
         <PostHeader post={post} />
         <PostBody html={post.body} />
-        <CodeCopy />
-        <PostImages />
+        <PostEnhancers />
       </article>
       <aside
         className={styles.aside}

@@ -29,7 +29,12 @@ description: Use when helping the author write a blog post — expanding a brief
 4. Report what was produced and what the author must decide next.
 
 Stages 0, 4, 6, and 8 (seed, draft, resolve, publish) belong to the author;
-there is no prompt for them.
+there is no prompt for them. A post cover is made on request by the
+[illustrator](../../agents/illustrator.md) with the
+[cover-art](../cover-art/SKILL.md) skill; its SVG lives in the draft's
+`assets/`. The same agent draws post diagrams (the `diagram` fence); charts and
+interactive figures are written as YAML fences, see
+[`docs/authoring.md#figures`](../../../docs/authoring.md#figures).
 
 Every stage prompt declares **Role**, **Inputs**, **Instructions**, **Output
 contract**, and **Guardrails**. The editorial standard and the preflight

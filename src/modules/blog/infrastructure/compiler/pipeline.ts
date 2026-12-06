@@ -1,8 +1,8 @@
 /*
  * The markdown → HTML pipeline.
  *
- * remark-parse → remark-gfm → remark-rehype → Shiki highlight → asset copy →
- * rehype-stringify.
+ * remark-parse → remark-gfm → remark-rehype → figure fences → Shiki highlight →
+ * asset copy → rehype-stringify.
  *
  * The pipeline is async because Shiki's highlighter is created once and reused
  * across every post.
@@ -16,6 +16,7 @@ import remarkRehype from "remark-rehype";
 import { unified } from "unified";
 
 import { rehypeAssets, type AssetContext } from "./assets.ts";
+import { rehypeFigures } from "./figures.ts";
 import { rehypeHeadings, rehypeStripTitleHeading } from "./headings.ts";
 import {
   loadSupportedLanguages,
@@ -99,6 +100,7 @@ const createMarkdownCompiler = (options: CompileMarkdownOptions) => {
       .use(remarkParse)
       .use(remarkGfm)
       .use(remarkRehype, { allowDangerousHtml: false })
+      .use(rehypeFigures, { slug: assets.slug, postDir: assets.postDir })
       .use(rehypeShikiFromHighlighter, highlighter, {
         theme: THEME_NAME,
         langAlias: LANG_ALIASES,
@@ -109,7 +111,10 @@ const createMarkdownCompiler = (options: CompileMarkdownOptions) => {
       processor.use(rehypeStripTitleHeading);
     }
 
-    processor.use(rehypeHeadings, toc).use(rehypeStringify);
+    // Raw nodes only come from rehypeFigures; raw HTML in markdown is dropped above.
+    processor.use(rehypeHeadings, toc).use(rehypeStringify, {
+      allowDangerousHtml: true,
+    });
 
     const file = await processor.process(markdown);
 

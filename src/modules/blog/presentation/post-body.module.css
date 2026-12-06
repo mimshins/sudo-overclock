@@ -268,6 +268,239 @@
   background-color: var(--color-background-elevated);
 }
 
+/* --- Figures (chart, diagram, interactive figure; ADR-023) ---------------- */
+.prose {
+  counter-reset: figure;
+}
+
+.prose :global(figure) {
+  margin: 0 0 var(--spacing-md);
+}
+
+.prose :global(figure[data-chart]),
+.prose :global(figure[data-diagram]),
+.prose :global(figure[data-figure]) {
+  padding: var(--spacing-sm) var(--spacing-md);
+  border: var(--border-width-thin) solid var(--color-border-primary);
+  background-color: var(--color-background-elevated);
+}
+
+.prose :global(figcaption) {
+  margin-top: var(--spacing-sm);
+  color: var(--color-foreground-secondary);
+  font-size: var(--text-body2);
+  line-height: var(--leading-body2);
+}
+
+.prose :global(figcaption)::before {
+  counter-increment: figure;
+  content: "Figure " counter(figure) ". ";
+  color: var(--color-phosphor-text);
+  font-weight: var(--typography-weight-semibold);
+}
+
+.prose :global([data-slot="chart-source"]),
+.prose :global([data-slot="chart-title"]) {
+  margin: var(--spacing-xs) 0 0;
+  color: var(--color-foreground-secondary);
+  font-size: var(--text-caption);
+  line-height: var(--leading-caption);
+}
+
+.prose :global([data-slot="chart-title"]) {
+  margin: 0 0 var(--spacing-xs);
+  color: var(--color-foreground);
+  font-size: var(--text-body2);
+  font-weight: var(--typography-weight-semibold);
+}
+
+/* Bar chart: the table is the data; the bar cell is a block-meter drawn from
+   --chart-fill. Cells step, so a bar never ends mid-block where round() is
+   supported. */
+.prose :global(figure[data-chart="bar"]) table {
+  margin: 0;
+}
+
+.prose :global(figure[data-chart="bar"]) caption {
+  padding-bottom: var(--spacing-xs);
+  color: var(--color-foreground);
+  font-weight: var(--typography-weight-semibold);
+  text-align: left;
+}
+
+.prose :global(figure[data-chart="bar"]) th,
+.prose :global(figure[data-chart="bar"]) td {
+  border: none;
+  background-color: transparent;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.prose :global(figure[data-chart="bar"]) td {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.prose :global([data-slot="chart-bar"]) {
+  --chart-cell: var(--spacing-sm);
+  --chart-gap: var(--border-width-thin);
+  --chart-track: var(--color-border-secondary);
+  --chart-lit: var(--color-phosphor);
+
+  position: relative;
+  width: 55%;
+  min-width: calc(var(--spacing-xl) * 4);
+  padding: 0;
+}
+
+.prose :global([data-slot="chart-bar"])::before,
+.prose :global([data-slot="chart-bar"])::after {
+  --chart-ink: var(--chart-track);
+
+  content: "";
+  position: absolute;
+  inset: var(--spacing-xs) auto;
+  left: var(--spacing-sm);
+  background-image: repeating-linear-gradient(
+    90deg,
+    var(--chart-ink) 0 calc(var(--chart-cell) - var(--chart-gap)),
+    transparent calc(var(--chart-cell) - var(--chart-gap)) var(--chart-cell)
+  );
+}
+
+.prose :global([data-slot="chart-bar"])::before {
+  right: var(--spacing-sm);
+}
+
+.prose :global([data-slot="chart-bar"])::after {
+  --chart-ink: var(--chart-lit);
+  --chart-span: calc((100% - var(--spacing-sm) * 2) * var(--chart-fill));
+
+  width: var(--chart-span);
+  width: round(down, var(--chart-span), var(--chart-cell));
+}
+
+/* Line chart: colors come from these classes only. */
+/* Capped at the drawing's own width so its tick labels stay at text size. */
+.prose :global(figure[data-chart="line"]) svg {
+  display: block;
+  width: 100%;
+  max-width: var(--size-chart);
+  height: auto;
+}
+
+.prose :global(.chart-axis) {
+  stroke: var(--color-border-primary);
+  stroke-width: var(--border-width-thin);
+}
+
+.prose :global(.chart-line) {
+  stroke: var(--color-phosphor);
+  stroke-width: var(--border-width-thick);
+  stroke-linejoin: miter;
+}
+
+.prose :global(.chart-mark) {
+  fill: var(--color-phosphor);
+}
+
+.prose :global(.chart-tick) {
+  fill: var(--color-foreground-secondary);
+  font-family: var(--font-mono);
+  font-size: var(--typography-caption-size);
+}
+
+.prose :global(figure[data-chart="line"]) details {
+  margin-top: var(--spacing-xs);
+}
+
+.prose :global(figure[data-chart="line"]) summary {
+  color: var(--color-foreground-secondary);
+  font-size: var(--text-body2);
+  cursor: pointer;
+}
+
+.prose :global(figure[data-chart="line"]) table {
+  margin: var(--spacing-xs) 0 0;
+}
+
+/* Diagram: the drawing only picks its look from this fixed class list. */
+.prose :global(figure[data-diagram]) svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.prose :global(figure[data-diagram]) text {
+  fill: var(--color-foreground-secondary);
+  font-family: var(--font-mono);
+  font-size: var(--typography-caption-size);
+}
+
+.prose :global(figure[data-diagram] .node) {
+  fill: var(--color-background-elevated);
+  stroke: var(--color-foreground-tertiary);
+}
+
+.prose :global(figure[data-diagram] .node.hot) {
+  stroke: var(--color-phosphor);
+}
+
+.prose :global(figure[data-diagram] .edge) {
+  fill: none;
+  stroke: var(--color-foreground-tertiary);
+}
+
+.prose :global(figure[data-diagram] .edge.dashed) {
+  stroke-dasharray: 4 3;
+}
+
+.prose :global(figure[data-diagram] .head) {
+  fill: var(--color-foreground-tertiary);
+  stroke: none;
+}
+
+.prose :global(figure[data-diagram] .label) {
+  fill: var(--color-foreground);
+}
+
+.prose :global(figure[data-diagram] .packet) {
+  fill: none;
+  stroke: var(--color-phosphor);
+  stroke-width: calc(var(--border-width-thick) * 2.5);
+  stroke-dasharray: 0.06 0.94;
+  animation: packet var(--duration-loading) steps(16) infinite;
+}
+
+@keyframes packet {
+  to {
+    stroke-dashoffset: -1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .prose :global(figure[data-diagram] .packet) {
+    animation: none;
+  }
+}
+
+/* Interactive figure: the element upgrades the fallback in place. */
+.prose :global(figure[data-figure]) > :global(*:first-child) {
+  display: block;
+}
+
+.prose :global([data-slot="figure-fallback"]) {
+  margin: 0;
+  color: var(--color-foreground-secondary);
+}
+
+.prose :global([data-slot="figure-guide"]) {
+  margin: var(--spacing-sm) 0 0;
+  color: var(--color-foreground-secondary);
+  font-size: var(--text-body2);
+  line-height: var(--leading-body2);
+}
+
 /* --- Responsive headings -------------------------------------------------- */
 @media (max-width: 640px) {
   .prose :global(h1) {

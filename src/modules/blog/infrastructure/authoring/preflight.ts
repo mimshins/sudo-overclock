@@ -9,6 +9,11 @@
 import { readFile } from "node:fs/promises";
 import { basename, resolve } from "node:path";
 
+import remarkParse from "remark-parse";
+import { unified } from "unified";
+import { visit } from "unist-util-visit";
+
+import { isFenceKind, renderFence } from "../compiler/figures.ts";
 import { readCoverFrontmatter, validateCoverSvg } from "../cover.ts";
 import type { AuthoringContext } from "./context.ts";
 import {
@@ -64,6 +69,46 @@ const checkCover = async (
         level: "error",
         message: `Cover ${src}: ${message}`,
       }));
+};
+
+const checkFences = async (
+  draftDir: string,
+  content: string,
+  slug: string,
+): Promise<readonly DraftIssue[]> => {
+  const counts: Record<string, number> = {};
+  const jobs: Promise<DraftIssue | null>[] = [];
+
+  const readSvg = async (src: string): Promise<string> => {
+    const beside = resolve(draftDir, src);
+    return readFile(
+      (await pathExists(beside))
+        ? beside
+        : resolve(draftDir, "assets", basename(src)),
+      "utf8",
+    );
+  };
+
+  visit(unified().use(remarkParse).parse(content), "code", node => {
+    const kind = node.lang ?? undefined;
+    if (!isFenceKind(kind)) return;
+    counts[kind] = (counts[kind] ?? 0) + 1;
+    jobs.push(
+      renderFence(kind, node.value, {
+        slug,
+        index: counts[kind],
+        readSvg,
+      }).then(
+        () => null,
+        (error: unknown): DraftIssue => ({
+          level: "error",
+          message: error instanceof Error ? error.message : String(error),
+        }),
+      ),
+    );
+  });
+
+  return (await Promise.all(jobs)).filter(issue => issue !== null);
 };
 
 const buildReport = (
@@ -135,6 +180,11 @@ const preflightDraft = async (
     ...(await checkCover(
       resolve(context.draftsDir, slug),
       data.cover,
+      effectiveSlug,
+    )),
+    ...(await checkFences(
+      resolve(context.draftsDir, slug),
+      content,
       effectiveSlug,
     )),
     ...imageIssues.filter((issue): issue is DraftIssue => issue !== null),
