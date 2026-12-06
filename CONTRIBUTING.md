@@ -38,7 +38,10 @@ pnpm format        # auto-fix formatting
 [`.githooks/pre-push`](./.githooks/pre-push) runs `pnpm check:lint` and
 `pnpm test` (wireit compiles content first when it is stale and skips checks
 whose inputs are unchanged) and aborts the push on failure. Bypass only in an
-emergency with `git push --no-verify`; CI runs the same gates.
+emergency with `git push --no-verify`; CI runs the same gates. The versioned
+[`.githooks/commit-msg`](./.githooks/commit-msg) rejects a commit message that
+attributes the change to an AI model or agent (a `Co-Authored-By:` trailer, a
+"Generated with …" line); never bypass it.
 
 ## Project structure
 

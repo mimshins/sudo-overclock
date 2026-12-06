@@ -10,7 +10,8 @@ Commands, local workflow, troubleshooting, and release for sudo-overclock.
 Run `pnpm install` once after cloning: besides dependencies, its `prepare`
 script points git at the versioned hooks (`core.hooksPath=.githooks`). The
 `pre-push` hook runs `pnpm check:lint` and `pnpm test`; a failure aborts the
-push.
+push. The `commit-msg` hook rejects a commit message with an AI or agent
+attribution line (see [`AGENTS.md`](../AGENTS.md#no-ai-or-agent-attribution)).
 
 ### Task caching (wireit)
 

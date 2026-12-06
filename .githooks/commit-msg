@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# commit-msg: reject AI or agent attribution in commit messages
+# (AGENTS.md, "No AI or agent attribution"). Installed by `pnpm install`
+# (prepare: git config core.hooksPath .githooks). Do not bypass it.
+# Scenarios: test/commit-msg-hook.test.ts.
+set -euo pipefail
+
+message_file="$1"
+
+# git hands this hook the message before its cleanup: drop what cleanup drops,
+# the diff below the scissors line of `git commit -v` and the comment lines.
+# A message that cannot be read is refused, never passed (BSD sed reads a
+# directory as empty, hence the file test).
+if ! [ -f "$message_file" ] || ! [ -r "$message_file" ] ||
+  ! message=$(sed -e '/^# -\{24\} >8 -\{24\}$/,$d' -e '/^#/d' "$message_file"); then
+  echo "commit-msg: could not read the commit message." >&2
+  exit 1
+fi
+
+# grep exits 0 on a match, 1 on none, and 2 or more on an error, which is
+# refused too (an `if` around grep would treat an error as no match). A
+# co-author name matches only with no letter on either side: "Haider Ali" is
+# not "aider", while "GPT4" and "claude_code" are refused. A person whose name
+# is one of the words (Claude, Ai) is refused too; that trade-off is accepted.
+status=0
+grep -Ei \
+  -e '^co-authored-by:(.*[^[:alpha:]])?(claude|anthropic|openai|chatgpt|gpt|copilot|gemini|cursor|codex|aider|ai)([^[:alpha:]]|$)' \
+  -e '^co-authored-by:.*\[bot\]' \
+  -e '^[^[:alnum:]]*generated (with|by) .*\b(claude|ai|copilot|chatgpt|gpt|gemini|cursor|codex|agent)\b' \
+  -e 'noreply@anthropic\.com' >/dev/null <<<"$message" || status=$?
+
+case "$status" in
+  0)
+    echo "commit-msg: AI or agent attribution is not allowed in commit messages." >&2
+    echo "Remove the Co-Authored-By / 'Generated with' line and commit again." >&2
+    echo "See AGENTS.md (No AI or agent attribution)." >&2
+    exit 1
+    ;;
+  1) exit 0 ;;
+  *)
+    echo "commit-msg: could not check the commit message." >&2
+    exit 1
+    ;;
+esac

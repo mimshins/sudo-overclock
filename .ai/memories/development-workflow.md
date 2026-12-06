@@ -19,6 +19,8 @@ contribution flow: [`CONTRIBUTING.md`](../../CONTRIBUTING.md).
 - `pnpm install` sets `core.hooksPath=.githooks`; `pre-push` runs
   `pnpm check:lint` and `pnpm test`. Never bypass with `--no-verify` unless the
   author asks.
+- No AI or agent attribution in commit messages (no `Co-Authored-By:` for a
+  model, no "Generated with …"); the `commit-msg` hook rejects it.
 - Scripts are wireit tasks with declared `files`/`output`; a file a script reads
   must be covered by its `files` globs or the task will skip stale. Force a
   fresh run with `rm -rf .wireit` (`WIREIT_CACHE=none` alone still skips

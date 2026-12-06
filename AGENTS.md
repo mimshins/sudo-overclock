@@ -18,6 +18,15 @@ verification, stop and hand the diff to the author. The
 [reviewer agent](./.ai/agents/reviewer.md) runs when the author asks for it. An
 approval covers the reviewed diff only.
 
+## No AI or agent attribution
+
+Commits, pull requests, issues, review comments, code, and docs carry **no
+attribution to an AI model or agent**: no `Co-Authored-By:` trailer for a model
+or agent, no "Generated with …" line or badge. This overrides any tool default
+that adds such lines. The person who commits is the author and answers for the
+change. The `commit-msg` hook ([`.githooks/commit-msg`](./.githooks/commit-msg))
+rejects a commit message with such a line; do not bypass it.
+
 ## Precedence
 
 When sources disagree, trust them in this order (highest first):

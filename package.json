@@ -150,6 +150,7 @@
         "src/**",
         "scripts/**",
         "test/**",
+        ".githooks/**",
         "vitest.config.ts",
         "tsconfig.json"
       ],
