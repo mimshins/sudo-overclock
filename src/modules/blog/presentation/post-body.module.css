@@ -127,10 +127,12 @@
 }
 
 /* --- Lists -------------------------------------------------------------- */
+/* 3ch holds a one-digit number, its dot, and the space after it, so markers
+   stay inside the text column. */
 .prose :global(ul),
 .prose :global(ol) {
   margin: 0 0 var(--spacing-md);
-  padding-left: var(--spacing-lg);
+  padding-left: 3ch;
 }
 
 .prose :global(ul) {
