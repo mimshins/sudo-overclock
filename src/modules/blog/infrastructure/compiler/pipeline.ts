@@ -23,6 +23,7 @@ import {
   THEME_NAME,
   type Highlighter,
 } from "./shiki.ts";
+// oxlint-disable-next-line import/max-dependencies -- the pipeline is the list of its stages; each one is an import
 import type { TocItem } from "./types.ts";
 
 /** Fenced block aliases → canonical Shiki language id. */

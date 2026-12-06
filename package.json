@@ -103,9 +103,10 @@
       "command": "tsx scripts/compile.ts",
       "files": [
         "scripts/compile.ts",
-        "src/modules/blog/infrastructure/compiler/**",
-        "!src/modules/blog/infrastructure/compiler/**/*.test.ts",
-        "src/modules/blog/infrastructure/frontmatter.ts",
+        "src/modules/blog/domain/**",
+        "src/modules/blog/infrastructure/**",
+        "!src/modules/blog/infrastructure/authoring/**",
+        "!src/modules/blog/infrastructure/**/*.test.ts",
         "src/modules/blog/content/raw/**",
         "tsconfig.json"
       ],
@@ -164,7 +165,7 @@
       ]
     },
     "check:lint:oxlint": {
-      "command": "oxlint",
+      "command": "oxlint --deny-warnings",
       "dependencies": [
         "compile"
       ],
