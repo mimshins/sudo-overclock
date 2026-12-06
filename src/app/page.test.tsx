@@ -11,8 +11,8 @@ describe("HomePage", () => {
   it("names each call to action with its visible text", () => {
     render(<HomePage />);
 
-    const blog = screen.getByRole("link", { name: "[ read the blog ]" });
-    const about = screen.getByRole("link", { name: "[ who am i ]" });
+    const blog = screen.getByRole("link", { name: "read the blog" });
+    const about = screen.getByRole("link", { name: "who am i" });
 
     expect(blog).toHaveAttribute("href", expect.stringMatching(/^\/blog\/?$/u));
     expect(about).toHaveAttribute(

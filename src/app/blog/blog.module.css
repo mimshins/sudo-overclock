@@ -14,7 +14,7 @@
 
 .list {
   width: 100%;
-  max-width: var(--container-narrow);
+  max-width: var(--container-base);
   margin-top: var(--spacing-md);
 }
 

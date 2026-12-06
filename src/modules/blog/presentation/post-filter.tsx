@@ -119,7 +119,10 @@ const PostFilter = ({ posts, tags, className }: PostFilterProps) => {
         onSelectTag={selectTag}
         onToggleOrder={toggleOrder}
       />
-      <PostList posts={visiblePosts} />
+      <PostList
+        posts={visiblePosts}
+        lead
+      />
     </div>
   );
 };

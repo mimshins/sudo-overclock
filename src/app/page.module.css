@@ -2,10 +2,19 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
   flex: 1 1 auto;
   padding: var(--spacing-xl);
+  gap: calc(var(--spacing-xl) * 2);
+}
+
+/* The hero keeps the field to itself for most of the first screen. */
+.hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   gap: var(--spacing-md);
+  min-height: var(--size-hero);
 }
 
 .title {
@@ -18,6 +27,7 @@
   color: var(--color-foreground-secondary);
   margin: 0;
   letter-spacing: var(--typography-tracking-wide);
+  text-align: center;
 }
 
 .actions {
@@ -28,8 +38,26 @@
   gap: var(--spacing-sm);
 }
 
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+  width: 100%;
+  max-width: var(--container-base);
+}
+
+.more {
+  align-self: flex-end;
+}
+
 @media (max-width: 640px) {
   .main {
     padding-inline: var(--spacing-md);
+  }
+}
+
+@media print {
+  .hero {
+    min-height: 0;
   }
 }
