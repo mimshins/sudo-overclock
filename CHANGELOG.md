@@ -1,5 +1,15 @@
 # sudo-overclock
 
+## 0.4.4
+
+### Patch Changes
+
+- [`9b03ed9`](https://github.com/mimshins/sudo-overclock/commit/9b03ed9f3fcc88f323a4d3ef592ef3a4d5bb37c3) Thanks [@mimshins](https://github.com/mimshins)! - Give bar chart labels more room on a narrow screen, where a longer label wrapped one word per line.
+
+- [`313293f`](https://github.com/mimshins/sudo-overclock/commit/313293f0f64602864b66db61c946779a4c19e74c) Thanks [@mimshins](https://github.com/mimshins)! - Remove the extra space a nested quote left at the bottom of the quote around it.
+
+- [`c806b42`](https://github.com/mimshins/sudo-overclock/commit/c806b42f34f33e5b9682616de0be07c39d38c5c3) Thanks [@mimshins](https://github.com/mimshins)! - Keep the numbers of an ordered list inside the text column in posts; they used to hang to the left of it, into the page margin on a phone.
+
 ## 0.4.3
 
 ### Patch Changes
