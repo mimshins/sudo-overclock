@@ -1,5 +1,12 @@
 # sudo-overclock
 
+## 0.4.1
+
+### Patch Changes
+
+- [`2e85059`](https://github.com/mimshins/sudo-overclock/commit/2e85059dd4fd6d15ce12568a92a406882ff11b07) Thanks [@mimshins](https://github.com/mimshins)! - Update Next.js and the development tooling to versions without known security
+  advisories.
+
 ## 0.4.0
 
 ### Minor Changes
