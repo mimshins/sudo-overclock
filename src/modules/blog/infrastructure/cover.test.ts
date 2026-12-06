@@ -112,11 +112,14 @@ describe("readCoverFrontmatter", () => {
 });
 
 describe("compiled content repository", () => {
-  it("gives a post without a cover a null summary cover", () => {
+  it("gives every summary a cover or null, never undefined", () => {
     const summaries = createCompiledContentRepository().getAllPostSummaries();
     assert.equal(summaries.length > 0, true);
     assert.equal(
-      summaries.every(summary => summary.cover === null),
+      summaries.every(
+        summary =>
+          summary.cover === null || typeof summary.cover.svg === "string",
+      ),
       true,
     );
   });

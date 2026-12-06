@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 176">
+  <path class="edge" d="M120 40H138"/><polygon class="head" points="138,36 144,40 138,44"/>
+  <path class="edge" d="M256 40H274"/><polygon class="head" points="274,36 280,40 274,44"/>
+  <path class="edge" d="M336 64V88H200V106"/><polygon class="head" points="196,106 200,112 204,106"/>
+  <path class="edge" d="M256 136H274"/><polygon class="head" points="274,132 280,136 274,140"/>
+  <path class="packet" pathLength="1" d="M336 64V88H200V106"/>
+  <rect class="node" x="8" y="16" width="112" height="48"/><text class="label" x="16" y="36">content/raw/</text><text x="16" y="52">markdown</text>
+  <rect class="node hot" x="144" y="16" width="112" height="48"/><text class="label" x="152" y="36">compiler</text><text x="152" y="52">remark + shiki</text>
+  <rect class="node" x="280" y="16" width="112" height="48"/><text class="label" x="288" y="36">compiled/</text><text x="288" y="52">html + toc</text>
+  <rect class="node" x="144" y="112" width="112" height="48"/><text class="label" x="152" y="132">next build</text><text x="152" y="148">static export</text>
+  <rect class="node" x="280" y="112" width="112" height="48"/><text class="label" x="288" y="132">out/</text><text x="288" y="148">static pages</text>
+</svg>
