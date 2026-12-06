@@ -101,7 +101,7 @@ describe("ThemeToggle", () => {
     });
 
     expect(toggle).not.toHaveAttribute("aria-pressed");
-    expect(toggle).toHaveTextContent("[ light ][ dark ]");
+    expect(toggle).toHaveTextContent("[lightdark]");
   });
 
   it("switches themes and remembers the choice", async () => {

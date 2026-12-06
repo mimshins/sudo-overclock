@@ -1,0 +1,58 @@
+.card {
+  --card-background: var(--color-glass-surface);
+  --card-corner-color: var(--color-foreground-tertiary);
+  --card-corner-inset: calc(var(--border-width-thin) * -1);
+  --card-corner: var(--spacing-md);
+  --card-stroke: linear-gradient(
+    var(--card-corner-color),
+    var(--card-corner-color)
+  );
+
+  position: relative;
+  padding: var(--spacing-md);
+  border: var(--border-width-thin) solid var(--color-divider);
+  border-radius: var(--radius-none);
+  background-color: var(--card-background);
+  backdrop-filter: var(--glass-filter);
+  color: var(--color-foreground);
+  text-decoration: none;
+  transition: background-color var(--duration-fast) var(--easing-standard);
+}
+
+/* Four corner brackets from one layer: two strokes per corner, drawn over the
+   hairline. On a linked card they step outward, like a button's brackets. */
+.card::before {
+  content: "";
+  position: absolute;
+  inset: var(--card-corner-inset);
+  pointer-events: none;
+  background:
+    var(--card-stroke) left top / var(--card-corner) var(--border-width-thin),
+    var(--card-stroke) left top / var(--border-width-thin) var(--card-corner),
+    var(--card-stroke) right top / var(--card-corner) var(--border-width-thin),
+    var(--card-stroke) right top / var(--border-width-thin) var(--card-corner),
+    var(--card-stroke) left bottom / var(--card-corner) var(--border-width-thin),
+    var(--card-stroke) left bottom / var(--border-width-thin) var(--card-corner),
+    var(--card-stroke) right bottom / var(--card-corner)
+      var(--border-width-thin),
+    var(--card-stroke) right bottom / var(--border-width-thin)
+      var(--card-corner);
+  background-repeat: no-repeat;
+  transition: inset var(--duration-fast) steps(2, end);
+}
+
+.card[href]:focus-visible {
+  --card-background: var(--color-glass-surface-hover);
+  --card-corner-color: var(--color-phosphor);
+  --card-corner-inset: calc(var(--spacing-xs) * -1 - var(--border-width-thin));
+}
+
+@media (hover: hover) {
+  .card[href]:hover {
+    --card-background: var(--color-glass-surface-hover);
+    --card-corner-color: var(--color-phosphor);
+    --card-corner-inset: calc(
+      var(--spacing-xs) * -1 - var(--border-width-thin)
+    );
+  }
+}

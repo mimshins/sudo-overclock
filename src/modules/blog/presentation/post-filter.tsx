@@ -72,7 +72,7 @@ const Toolbar = ({
       className={styles.sort}
       onClick={onToggleOrder}
     >
-      {order === "newest" ? "[ newest ]" : "[ oldest ]"}
+      {order}
     </Button>
   </div>
 );

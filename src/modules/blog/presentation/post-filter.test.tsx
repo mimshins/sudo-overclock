@@ -94,14 +94,14 @@ describe("PostFilter", () => {
     const user = userEvent.setup();
     renderFilter();
 
-    const toggle = screen.getByRole("button", { name: "[ newest ]" });
+    const toggle = screen.getByRole("button", { name: "newest" });
 
-    expect(toggle).toHaveTextContent("[ newest ]");
+    expect(toggle).toHaveTextContent("[newest]");
 
     await user.click(toggle);
 
-    expect(toggle).toHaveAccessibleName("[ oldest ]");
-    expect(toggle).toHaveTextContent("[ oldest ]");
+    expect(toggle).toHaveAccessibleName("oldest");
+    expect(toggle).toHaveTextContent("[oldest]");
     expect(listedTitles()).toEqual([
       "oldest-css",
       "middle-rust",
@@ -110,7 +110,7 @@ describe("PostFilter", () => {
 
     await user.click(toggle);
 
-    expect(toggle).toHaveAccessibleName("[ newest ]");
+    expect(toggle).toHaveAccessibleName("newest");
     expect(listedTitles()).toEqual([
       "newest-both",
       "middle-rust",
@@ -122,7 +122,7 @@ describe("PostFilter", () => {
     const user = userEvent.setup();
     renderFilter();
 
-    await user.click(screen.getByRole("button", { name: "[ newest ]" }));
+    await user.click(screen.getByRole("button", { name: "newest" }));
     await user.click(chip("rust"));
 
     expect(listedTitles()).toEqual(["middle-rust", "newest-both"]);

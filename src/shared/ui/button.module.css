@@ -16,11 +16,15 @@
   --button-font-size: var(--typography-body1-size);
   --button-line-height: var(--typography-body1-leading);
   --button-backdrop: none;
+  --button-fill: none;
+  --button-bracket-color: currentColor;
+  --button-hover-bracket-color: currentColor;
+  --button-bracket-shift: 0px;
 
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: var(--spacing-xs);
+  gap: 1ch;
   padding: var(--button-padding-y) var(--button-padding-x);
   font-family: var(--typography-typeface-mono);
   font-size: var(--button-font-size);
@@ -29,6 +33,7 @@
   border-radius: var(--radius-none);
   border: var(--border-width-thin) solid var(--button-border-color);
   background-color: var(--button-background);
+  background-image: var(--button-fill);
   backdrop-filter: var(--button-backdrop);
   cursor: pointer;
   color: var(--button-color);
@@ -42,20 +47,58 @@
     box-shadow var(--duration-normal) var(--easing-standard);
 }
 
-.button:disabled {
-  cursor: not-allowed;
-  opacity: 0.4;
+/* The component draws the brackets, so they stay out of the accessible name. */
+.bracket {
+  color: var(--button-bracket-color);
+  transform: translateX(var(--button-bracket-shift));
+  transition: transform var(--duration-fast) steps(2, end);
 }
 
-.button:hover:not(:disabled) {
-  background-color: var(--button-hover-background);
-  border-color: var(--button-hover-border-color);
-  box-shadow: var(--button-hover-shadow);
-  color: var(--button-hover-color);
-  animation: button-glitch var(--duration-slow) steps(2, end) 1;
+.bracket:first-child {
+  transform: translateX(calc(var(--button-bracket-shift) * -1));
+}
+
+.label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+/* Disabled is a hatched plate with a readable label, not a faded button. */
+.button:disabled {
+  --button-color: var(--color-foreground-tertiary);
+  --button-bracket-color: var(--color-foreground-muted);
+  --button-background: transparent;
+  --button-border-color: transparent;
+  --button-backdrop: none;
+  --button-fill: repeating-linear-gradient(
+    135deg,
+    var(--color-border-secondary) 0 var(--border-width-thin),
+    transparent var(--border-width-thin) var(--spacing-xs)
+  );
+
+  cursor: not-allowed;
+}
+
+/* Touch browsers keep :hover after a tap, so hover styling needs a pointer
+   that can actually hover. */
+@media (hover: hover) {
+  .button:hover:not(:disabled) {
+    --button-bracket-color: var(--button-hover-bracket-color);
+    --button-bracket-shift: var(--spacing-xs);
+
+    background-color: var(--button-hover-background);
+    border-color: var(--button-hover-border-color);
+    box-shadow: var(--button-hover-shadow);
+    color: var(--button-hover-color);
+    animation: button-glitch var(--duration-slow) steps(2, end) 1;
+  }
 }
 
 .button:active:not(:disabled) {
+  --button-bracket-color: currentColor;
+  --button-bracket-shift: calc(var(--spacing-xxs) * -1);
+
   background-color: var(--button-active-background);
   border-color: var(--button-active-border-color);
   color: var(--button-active-color);
@@ -218,6 +261,8 @@
 /* === VARIANTS =========================================================== */
 
 .variantGhost {
+  --button-bracket-color: var(--color-foreground-tertiary);
+  --button-hover-bracket-color: var(--button-solid);
   --button-background: transparent;
   --button-border-color: transparent;
   --button-color: var(--button-ink);
@@ -256,10 +301,12 @@
   --button-active-border-color: var(--button-solid-active);
 }
 
-/* Soft: a borderless frosted fill. ASCII brackets already draw the edge, so a
+/* Soft: a borderless frosted fill. The brackets already draw the edge, so a
    border would draw it twice. The fill stays opaque enough that an unblurred
    field dot behind the label keeps 4.5:1 (the theme contrast test checks it). */
 .variantSoft {
+  --button-bracket-color: var(--color-foreground-tertiary);
+  --button-hover-bracket-color: var(--button-solid);
   --button-background: var(--color-glass-control);
   --button-backdrop: var(--glass-filter);
   --button-border-color: transparent;

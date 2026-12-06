@@ -60,13 +60,13 @@ const ThemeToggle = ({ className }: ThemeToggleProps) => {
         className={styles.toLight}
         data-slot="theme-toggle-light"
       >
-        [ light ]
+        light
       </span>
       <span
         className={styles.toDark}
         data-slot="theme-toggle-dark"
       >
-        [ dark ]
+        dark
       </span>
     </Button>
   );

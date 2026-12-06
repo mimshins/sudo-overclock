@@ -45,7 +45,9 @@ const NavLinks = ({ pathname, onNavigate }: NavLinksProps) => (
           data-slot="header-link"
           onClick={onNavigate}
         >
-          [ {link.label} ]
+          <span aria-hidden="true">{"[ "}</span>
+          {link.label}
+          <span aria-hidden="true">{" ]"}</span>
         </Link>
       );
     })}

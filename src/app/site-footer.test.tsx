@@ -21,12 +21,12 @@ describe("SiteFooter", () => {
 
     expect(socials).toHaveAttribute("data-slot", "site-socials");
     expect(links.map(link => link.textContent)).toEqual([
-      "[ linkedin ]",
-      "[ github ]",
-      "[ twitter ]",
+      "[linkedin]",
+      "[github]",
+      "[twitter]",
     ]);
     expect(
-      within(socials).getByRole("link", { name: "[ github ]" }),
+      within(socials).getByRole("link", { name: "github" }),
     ).toHaveAttribute("href", "https://github.com/mimshins");
     for (const link of links) {
       expect(link).toHaveAttribute(

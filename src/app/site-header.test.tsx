@@ -50,7 +50,7 @@ describe("SiteHeader", () => {
   });
 
   describe("primary nav", () => {
-    it("lists every section as a bracketed link", () => {
+    it("lists every section as a bracketed link named without the brackets", () => {
       renderAt("/");
 
       const links = within(primaryNav()).getAllByRole("link");
@@ -127,7 +127,7 @@ describe("SiteHeader", () => {
       await user.tab();
 
       expect(
-        within(primaryNav()).getByRole("link", { name: "[ home ]" }),
+        within(primaryNav()).getByRole("link", { name: "home" }),
       ).toHaveFocus();
 
       await user.keyboard("{Escape}");
@@ -140,7 +140,7 @@ describe("SiteHeader", () => {
       const user = userEvent.setup();
       renderAt("/");
 
-      const blog = within(primaryNav()).getByRole("link", { name: "[ blog ]" });
+      const blog = within(primaryNav()).getByRole("link", { name: "blog" });
       blog.focus();
       await user.keyboard("{Escape}");
 
@@ -154,7 +154,7 @@ describe("SiteHeader", () => {
 
       await user.click(menuButton());
       await user.click(
-        within(primaryNav()).getByRole("link", { name: "[ about ]" }),
+        within(primaryNav()).getByRole("link", { name: "about" }),
       );
 
       expect(menuButton()).toHaveAttribute("aria-expanded", "false");

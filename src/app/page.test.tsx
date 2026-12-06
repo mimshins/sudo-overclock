@@ -32,7 +32,9 @@ describe("HomePage", () => {
 
     expect(links).toHaveLength(2);
     for (const link of links) {
-      expect(link).toHaveAccessibleName(link.textContent ?? "");
+      expect(link).toHaveAccessibleName(
+        link.querySelector('[data-slot="button-label"]')?.textContent ?? "",
+      );
     }
     expect(screen.queryByRole("link", { name: "read more" })).toBeNull();
   });

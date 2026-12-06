@@ -90,11 +90,11 @@ const NotFound = () => (
       >
         <LinkButton
           href="/"
-          variant="soft"
+          variant="filled"
           color="phosphor"
           size="md"
         >
-          [ home ]
+          home
         </LinkButton>
         <LinkButton
           href="/blog/"
@@ -102,7 +102,7 @@ const NotFound = () => (
           color="phosphor"
           size="md"
         >
-          [ read the blog ]
+          read the blog
         </LinkButton>
       </div>
     </div>

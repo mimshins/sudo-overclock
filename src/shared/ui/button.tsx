@@ -63,7 +63,26 @@ const Button = <T extends React.ElementType = typeof BaseButton>({
       {...rest}
       data-slot="button"
     >
-      {children}
+      <span
+        className={styles.bracket}
+        data-slot="button-bracket"
+        aria-hidden="true"
+      >
+        [
+      </span>
+      <span
+        className={styles.label}
+        data-slot="button-label"
+      >
+        {children}
+      </span>
+      <span
+        className={styles.bracket}
+        data-slot="button-bracket"
+        aria-hidden="true"
+      >
+        ]
+      </span>
     </Component>
   );
 };

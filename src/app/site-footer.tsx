@@ -60,7 +60,7 @@ const SiteFooter = () => (
             target="_blank"
             rel="me noreferrer"
           >
-            [ {social.label} ]
+            {social.label}
           </Button>
         ))}
       </nav>
