@@ -92,7 +92,7 @@ describe("HoverAnimator glow source", () => {
     const before = ambient.time;
 
     animatorWith(ambient).start(field, 320, 200, false);
-    runFrame(performance.now() + 16);
+    runFrame(performance.now() + 40);
 
     expect(pointerListeners(listen)).toBe(0);
     expect(ambient.time).toBeGreaterThan(before);
@@ -114,7 +114,7 @@ describe("HoverAnimator glow source", () => {
     const animator = animatorWith(ambient);
 
     animator.start(field, 320, 200, false);
-    runFrame(performance.now() + 16);
+    runFrame(performance.now() + 40);
     const heading = [ambient.nx, ambient.ny];
     const time = ambient.time;
     animator.start(field, 480, 200, false);

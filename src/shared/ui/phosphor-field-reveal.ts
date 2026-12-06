@@ -5,13 +5,26 @@
  * Dots appear in a shuffled (random) order over a few frames instead of a
  * row-scan, then keep roaming/wiggling like the home page by redrawing the
  * neutral layer at a low cadence so each dot's wave offset moves.
+ *
+ * The photo field is dense, so neither phase may repaint it whole in one
+ * frame: the pop-in paints only the dots that appear that frame, and a drift
+ * repaint spends a few milliseconds per frame on the offscreen layer and shows
+ * it once complete. A slower device drifts at a lower cadence, and one that
+ * cannot finish a repaint within `MAX_PASS_FRAMES` stops drifting and keeps
+ * the still field: a field that twitches once a second is worse than none.
  */
 
 import type { DotField, Rgb } from "@repo/shared/ui/phosphor-field-core";
-import { renderNeutralRows } from "@repo/shared/ui/phosphor-field-render";
+import {
+  renderNeutralDots,
+  renderNeutralRows,
+} from "@repo/shared/ui/phosphor-field-render";
 
-const REFRESH_INTERVAL = 0.05;
+const REFRESH_INTERVAL_MS = 50;
 const REVEAL_FRAMES = 24;
+const FRAME_BUDGET_MS = 4;
+const ROWS_PER_SLICE = 4;
+const MAX_PASS_FRAMES = 12;
 
 export type RevealState = {
   /** 1 once a dot has popped in. */
@@ -79,8 +92,12 @@ class StaticAnimator {
   private readonly onPaint: () => void;
   private readonly reveal: RevealState | null;
   private frame = 0;
-  private last = performance.now();
-  private baseAccum = 0;
+  private revealTime = 0;
+  /** Next row of the drift repaint in flight; -1 between repaints. */
+  private passRow = -1;
+  private passTime = 0;
+  private passFrames = 0;
+  private nextPassAt = 0;
 
   constructor(options: StaticAnimatorOptions) {
     const { context, field, width, height, base, reveal, onPaint } = options;
@@ -96,8 +113,11 @@ class StaticAnimator {
   }
 
   start(): void {
-    this.render(performance.now());
-    this.last = performance.now();
+    const now = performance.now();
+    this.revealTime = now;
+    this.context.clearRect(0, 0, this.width, this.height);
+    if (this.reveal === null) this.paintRows(now, 0, this.field.rows);
+    this.onPaint();
     this.frame = requestAnimationFrame(this.tick);
   }
 
@@ -106,45 +126,73 @@ class StaticAnimator {
     this.frame = 0;
   }
 
-  private render(now: number): void {
-    const mask = this.reveal?.mask ?? null;
-    this.context.clearRect(0, 0, this.width, this.height);
+  private paintRows(time: number, rowStart: number, rowEnd: number): void {
     renderNeutralRows(
       this.context,
       this.field,
-      now,
+      time,
       false,
       this.base,
-      0,
-      this.field.rows,
-      mask,
+      rowStart,
+      rowEnd,
+    );
+  }
+
+  private popIn(reveal: RevealState): void {
+    const from = reveal.index;
+    revealStep(reveal, Math.max(1, Math.ceil(reveal.total / REVEAL_FRAMES)));
+    renderNeutralDots(
+      this.context,
+      this.field,
+      this.revealTime,
+      this.base,
+      reveal.order,
+      from,
+      reveal.index,
     );
     this.onPaint();
   }
 
-  private readonly tick = (now: number): void => {
-    const dt = Math.min(0.05, (now - this.last) / 1000);
-    this.last = now;
+  /** Advance the drift by one frame; false once the device cannot keep up. */
+  private drift(now: number): boolean {
+    const { rows } = this.field;
 
-    const reveal = this.reveal;
-    let dirty = false;
-
-    if (reveal !== null && reveal.index < reveal.total) {
-      revealStep(reveal, Math.max(1, Math.ceil(reveal.total / REVEAL_FRAMES)));
-      dirty = true;
-    } else if (this.field.wobble > 0) {
-      this.baseAccum += dt;
-      if (this.baseAccum >= REFRESH_INTERVAL) {
-        this.baseAccum = 0;
-        dirty = true;
-      }
+    if (this.passRow < 0) {
+      if (now < this.nextPassAt) return true;
+      this.passRow = 0;
+      this.passTime = now;
+      this.passFrames = 0;
+      this.context.clearRect(0, 0, this.width, this.height);
     }
 
-    if (dirty) this.render(now);
+    const deadline = performance.now() + FRAME_BUDGET_MS;
+    do {
+      const end = Math.min(rows, this.passRow + ROWS_PER_SLICE);
+      this.paintRows(this.passTime, this.passRow, end);
+      this.passRow = end;
+    } while (this.passRow < rows && performance.now() < deadline);
 
-    const hasMore = reveal !== null && reveal.index < reveal.total;
-    this.frame =
-      hasMore || this.field.wobble > 0 ? requestAnimationFrame(this.tick) : 0;
+    if (this.passRow < rows) {
+      this.passFrames += 1;
+      return this.passFrames < MAX_PASS_FRAMES;
+    }
+
+    this.passRow = -1;
+    this.onPaint();
+    /* A repaint that took several frames rests as long as it ran, so a slow
+       device spends at most half its frames on the field. */
+    this.nextPassAt = now + Math.max(REFRESH_INTERVAL_MS, now - this.passTime);
+    return true;
+  }
+
+  private readonly tick = (now: number): void => {
+    const reveal = this.reveal;
+    let more = true;
+
+    if (reveal !== null && reveal.index < reveal.total) this.popIn(reveal);
+    else more = this.field.wobble > 0 && this.drift(now);
+
+    this.frame = more ? requestAnimationFrame(this.tick) : 0;
   };
 }
 

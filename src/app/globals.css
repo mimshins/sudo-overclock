@@ -569,6 +569,16 @@
   --shiki-ansi-bright-white: var(--color-paper-50);
 }
 
+/* Touch devices — a backdrop blur is recomposited on every frame the phosphor
+   field or the page moves under it, which older phone GPUs cannot afford. The
+   glass fills are 80–90% opaque and hold their contrast over an unblurred
+   field, so only the blur goes. */
+@media (hover: none) and (pointer: coarse) {
+  :root {
+    --glass-filter: none;
+  }
+}
+
 /* ----------------------------------------------------------------------------
    LAYER 3 — TAILWIND @theme
    Surfaces primitive scales + semantic aliases. Components consume via
@@ -959,6 +969,16 @@
     background-size: 200px 200px;
     background-repeat: repeat;
     mix-blend-mode: overlay;
+  }
+
+  /* Blending a page-sized layer over an animating canvas costs a touch device
+     two extra full-screen passes per frame. Composited normally the grain
+     looks the same on the page ground, where the isolated group has no
+     backdrop to blend with anyway. */
+  @media (hover: none) and (pointer: coarse) {
+    .noise::before {
+      mix-blend-mode: normal;
+    }
   }
 
   .phosphor-glow {

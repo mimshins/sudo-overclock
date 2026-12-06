@@ -41,7 +41,10 @@ describe("PhosphorField", () => {
   it("preloads its background photo from the document head", () => {
     render(<PhosphorField src="/blog/bg.jpg" />);
 
-    expect(preload).toHaveBeenCalledWith("/blog/bg.jpg", { as: "image" });
+    expect(preload).toHaveBeenCalledWith("/blog/bg.jpg", {
+      as: "image",
+      fetchPriority: "low",
+    });
   });
 
   it("preloads nothing for the procedural field", () => {

@@ -48,26 +48,23 @@ const fakeContext = new Proxy(
 );
 
 const mountCanvas = (): HTMLCanvasElement => {
-  const parent = document.createElement("div");
   const canvas = document.createElement("canvas");
 
-  parent.append(canvas);
-  document.body.append(parent);
+  document.body.append(canvas);
 
   return canvas;
 };
 
-const sizeContainer = (
+const sizeCanvas = (
   canvas: HTMLCanvasElement,
   width: number,
   height: number,
 ): void => {
-  const parent = canvas.parentElement!;
-  Object.defineProperty(parent, "clientWidth", {
+  Object.defineProperty(canvas, "clientWidth", {
     configurable: true,
     value: width,
   });
-  Object.defineProperty(parent, "clientHeight", {
+  Object.defineProperty(canvas, "clientHeight", {
     configurable: true,
     value: height,
   });
@@ -142,7 +139,7 @@ describe("PhosphorSession resize", () => {
   it("pops dots in on the first paint only", () => {
     mockReducedMotion(false);
     const canvas = mountCanvas();
-    sizeContainer(canvas, 320, 200);
+    sizeCanvas(canvas, 320, 200);
     const session = new PhosphorSession(canvas, null, true);
 
     session.start();
@@ -152,16 +149,16 @@ describe("PhosphorSession resize", () => {
     session.stop();
   });
 
-  it("keeps the field when the container only gets shorter", () => {
+  it("keeps the field when the canvas only gets shorter", () => {
     vi.useFakeTimers();
     mockReducedMotion(false);
     const resize = captureResize();
     const canvas = mountCanvas();
-    sizeContainer(canvas, 320, 600);
+    sizeCanvas(canvas, 320, 600);
     const session = new PhosphorSession(canvas, null, true);
     session.start();
 
-    sizeContainer(canvas, 320, 520);
+    sizeCanvas(canvas, 320, 520);
     resize();
     settle();
 
@@ -174,12 +171,12 @@ describe("PhosphorSession resize", () => {
     mockReducedMotion(false);
     const resize = captureResize();
     const canvas = mountCanvas();
-    sizeContainer(canvas, 320, 600);
+    sizeCanvas(canvas, 320, 600);
     const session = new PhosphorSession(canvas, null, true);
     session.start();
 
     for (const width of [360, 400, 480]) {
-      sizeContainer(canvas, width, 600);
+      sizeCanvas(canvas, width, 600);
       resize();
     }
     settle();

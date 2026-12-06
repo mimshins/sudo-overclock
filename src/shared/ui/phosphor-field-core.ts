@@ -258,8 +258,10 @@ const hoverTarget = (sources: readonly HoverSource[]): DotTarget =>
         return 0;
       };
 
-const stepField = (field: DotField, dt: number, target: DotTarget): void => {
+/** Ease every dot toward its target; returns how many are still lit. */
+const stepField = (field: DotField, dt: number, target: DotTarget): number => {
   const { cols, active, blocked, state } = field;
+  let lit = 0;
 
   for (let i = 0; i < state.length; i += 1) {
     if (active[i] === 0 || blocked[i] === 1) continue;
@@ -273,7 +275,10 @@ const stepField = (field: DotField, dt: number, target: DotTarget): void => {
     const rate = goal === 1 ? RISE_RATE : FALL_RATE;
     const next = state[i]! + (goal - state[i]!) * Math.min(1, rate * dt);
     state[i] = next < 0.002 ? 0 : next > 0.998 ? 1 : next;
+    if (state[i] !== 0) lit += 1;
   }
+
+  return lit;
 };
 
 export {

@@ -6,8 +6,10 @@
  * + pointer glow + drift) or a StaticAnimator when off (blog, random pop-in
  * + drift, no glow).
  *
- * Resizes are coalesced and cheap: a container that only gets shorter at the
- * same width (a mobile browser's toolbar sliding in) skips the rebuild and
+ * The canvas is at most one viewport tall and sticks while the page scrolls
+ * under it (see `phosphor-field.module.css`), so its cost never grows with the
+ * page. Resizes are coalesced and cheap: a canvas that only gets shorter at
+ * the same width (a mobile browser's toolbar sliding in) skips the rebuild and
  * crops the bitmap via `object-fit`, and a rebuild never replays the pop-in.
  */
 
@@ -50,7 +52,6 @@ class PhosphorSession {
   private readonly context: CanvasRenderingContext2D;
   private readonly baseLayer: HTMLCanvasElement;
   private readonly baseContext: CanvasRenderingContext2D;
-  private readonly container: HTMLElement;
   private base: Rgb;
   private phosphor: Rgb;
   private levelColors: readonly string[];
@@ -78,13 +79,11 @@ class PhosphorSession {
     glowOnHover: boolean,
   ) {
     const context = canvas.getContext("2d");
-    const container = canvas.parentElement;
-    if (context === null || container === null) {
-      throw new Error("phosphor field: canvas needs a 2d context and a parent");
+    if (context === null) {
+      throw new Error("phosphor field: canvas needs a 2d context");
     }
     this.canvas = canvas;
     this.context = context;
-    this.container = container;
     this.glowOnHover = glowOnHover;
     const phosphor = resolveToken("--color-phosphor", FALLBACK_PHOSPHOR);
     this.base = resolveToken("--color-foreground-tertiary", FALLBACK_BASE);
@@ -119,7 +118,7 @@ class PhosphorSession {
 
   start(): void {
     this.layout();
-    this.observer.observe(this.container);
+    this.observer.observe(this.canvas);
     this.reducedQuery.addEventListener("change", this.onReducedChange);
   }
 
@@ -157,8 +156,8 @@ class PhosphorSession {
 
   private readonly onResizeSettled = (): void => {
     this.resizeTimer = 0;
-    const width = this.container.clientWidth;
-    const height = this.container.clientHeight;
+    const width = this.canvas.clientWidth;
+    const height = this.canvas.clientHeight;
     if (width === this.width && height <= this.height) return;
     this.layout();
   };
@@ -168,8 +167,8 @@ class PhosphorSession {
     this.cancelResize();
 
     this.dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
-    this.width = this.container.clientWidth;
-    this.height = this.container.clientHeight;
+    this.width = this.canvas.clientWidth;
+    this.height = this.canvas.clientHeight;
 
     this.canvas.width = Math.max(1, Math.round(this.width * this.dpr));
     this.canvas.height = Math.max(1, Math.round(this.height * this.dpr));

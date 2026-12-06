@@ -6,6 +6,10 @@
  * paint on top of the (session-provided) neutral offscreen layer. Without a
  * hovering pointer (touch screens) the glow follows the rolling swell in
  * `phosphor-field-ambient.ts` instead.
+ *
+ * The loop is capped below the display's refresh rate (the swell lower still:
+ * it is slow, and it runs on the devices with the least to spare), and a
+ * frame repaints the visible canvas only when something on it changed.
  */
 
 import {
@@ -34,6 +38,11 @@ import {
 } from "@repo/shared/ui/phosphor-field-reveal";
 
 const BASE_REFRESH_INTERVAL = 0.05;
+
+/* Shortest gap between two steps, a few ms under 60 and 30 fps so a display
+   running at exactly that rate never skips a frame to jitter. */
+const POINTER_FRAME_MS = 12;
+const SWELL_FRAME_MS = 29;
 
 const FINE_POINTER = "(hover: hover) and (pointer: fine)";
 
@@ -75,6 +84,7 @@ class HoverAnimator {
   private frame = 0;
   private last = 0;
   private baseAccum = BASE_REFRESH_INTERVAL;
+  private lit = false;
 
   constructor(options: HoverAnimatorOptions) {
     this.canvas = options.canvas;
@@ -103,6 +113,7 @@ class HoverAnimator {
     this.height = height;
     this.wave = 0;
     this.baseAccum = BASE_REFRESH_INTERVAL;
+    this.lit = false;
     this.hoverX = null;
     this.hoverY = null;
 
@@ -206,11 +217,16 @@ class HoverAnimator {
   };
 
   private readonly tick = (now: number): void => {
-    const dt = Math.min(0.05, (now - this.last) / 1000);
-    this.last = now;
-
     const field = this.field;
     if (field === null) return;
+
+    this.frame = requestAnimationFrame(this.tick);
+
+    const elapsed = now - this.last;
+    if (elapsed < (this.swell ? SWELL_FRAME_MS : POINTER_FRAME_MS)) return;
+
+    const dt = Math.min(0.05, elapsed / 1000);
+    this.last = now;
 
     const reveal = this.reveal;
     if (reveal !== null && reveal.index < reveal.total) {
@@ -219,7 +235,7 @@ class HoverAnimator {
     const revealPending = reveal !== null && reveal.index < reveal.total;
     const mask = this.reveal?.mask ?? null;
 
-    stepField(field, dt, this.glowTarget(dt));
+    const lit = stepField(field, dt, this.glowTarget(dt)) > 0;
 
     let refresh = false;
     if (field.wobble > 0) {
@@ -233,7 +249,13 @@ class HoverAnimator {
     }
     if (refresh) this.paintNeutral(now);
 
+    const wasLit = this.lit;
+    this.lit = lit;
+    if (!refresh && !lit && !wasLit) return;
+
     this.onPaint();
+
+    if (!lit) return;
 
     renderLitLayer(
       this.context,
@@ -244,8 +266,6 @@ class HoverAnimator {
       this.phosphor,
       mask,
     );
-
-    this.frame = requestAnimationFrame(this.tick);
   };
 }
 

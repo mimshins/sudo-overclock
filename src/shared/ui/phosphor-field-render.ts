@@ -61,6 +61,20 @@ const dotPosition = (
   ];
 };
 
+const paintNeutralDot = (
+  context: CanvasRenderingContext2D,
+  field: DotField,
+  index: number,
+  t: number,
+  amp: number,
+): void => {
+  if (field.fill !== null) context.fillStyle = field.fill[index]!;
+
+  const [px, py] = dotPosition(field, index, t, amp);
+  context.globalAlpha = field.alpha0[index]!;
+  context.fillRect(px, py, field.size[index]!, field.size[index]!);
+};
+
 /**
  * Draw neutral dots in rows `[rowStart, rowEnd)` without clearing. An optional
  * per-dot `mask` (1 = drawn) lets dots appear progressively; a null mask draws
@@ -76,26 +90,46 @@ const renderNeutralRows = (
   rowEnd: number,
   mask: Uint8Array | null = null,
 ): void => {
-  const { cols, active, blocked, fill } = field;
+  const { cols, active, blocked } = field;
   const t = now * 0.001;
   const amp = reduced ? 0 : field.wobble;
-  const uniform =
-    fill === null ? `rgb(${base[0]}, ${base[1]}, ${base[2]})` : null;
+  const end = Math.min(active.length, rowEnd * cols);
 
-  if (uniform !== null) context.fillStyle = uniform;
+  if (field.fill === null) {
+    context.fillStyle = `rgb(${base[0]}, ${base[1]}, ${base[2]})`;
+  }
 
-  for (let i = 0; i < active.length; i += 1) {
+  for (let i = rowStart * cols; i < end; i += 1) {
     if (active[i] === 0 || blocked[i] === 1) continue;
     if (mask !== null && mask[i] === 0) continue;
 
-    const row = Math.trunc(i / cols);
-    if (row < rowStart || row >= rowEnd) continue;
+    paintNeutralDot(context, field, i, t, amp);
+  }
 
-    if (uniform === null) context.fillStyle = fill![i]!;
+  context.globalAlpha = 1;
+};
 
-    const [px, py] = dotPosition(field, i, t, amp);
-    context.globalAlpha = field.alpha0[i]!;
-    context.fillRect(px, py, field.size[i]!, field.size[i]!);
+/**
+ * Draw the neutral dots `order[from, to)` without clearing, so a pop-in adds
+ * each frame's dots to the ones already painted instead of repainting them.
+ */
+const renderNeutralDots = (
+  context: CanvasRenderingContext2D,
+  field: DotField,
+  now: number,
+  base: Rgb,
+  order: Uint32Array,
+  from: number,
+  to: number,
+): void => {
+  const t = now * 0.001;
+
+  if (field.fill === null) {
+    context.fillStyle = `rgb(${base[0]}, ${base[1]}, ${base[2]})`;
+  }
+
+  for (let i = from; i < to; i += 1) {
+    paintNeutralDot(context, field, order[i]!, t, field.wobble);
   }
 
   context.globalAlpha = 1;
@@ -165,6 +199,7 @@ const renderLitLayer = (
 export {
   buildLevelColors,
   renderLitLayer,
+  renderNeutralDots,
   renderNeutralLayer,
   renderNeutralRows,
 };
