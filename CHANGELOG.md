@@ -1,5 +1,20 @@
 # sudo-overclock
 
+## 0.4.2
+
+### Patch Changes
+
+- [`a9f6f73`](https://github.com/mimshins/sudo-overclock/commit/a9f6f73ca56d8d673cb18489c70738f0e6d77607) Thanks [@mimshins](https://github.com/mimshins)! - Let post text fill the column. Paragraphs, lists, and quotes are now as wide as
+  the code blocks and figures around them instead of stopping at 65 characters.
+
+- [`f93a9c4`](https://github.com/mimshins/sudo-overclock/commit/f93a9c49223dfeaab9dbbbf6f9cdaf26eef20c66) Thanks [@mimshins](https://github.com/mimshins)! - State each post image's aspect ratio outright, so Chrome DevTools stops
+  reporting lazy-loaded post images as lacking dimensions. Nothing changes on the
+  page: the space an image reserves is the same as before.
+
+- [`9b3659c`](https://github.com/mimshins/sudo-overclock/commit/9b3659cea376c369cd4fd3fe3480671d26235cf0) Thanks [@mimshins](https://github.com/mimshins)! - Shrink the cover on the first card of the blog index to the same thumbnail the
+  other cards use, so one post no longer fills half the screen. On small screens
+  every card shows its whole cover above the text.
+
 ## 0.4.1
 
 ### Patch Changes
