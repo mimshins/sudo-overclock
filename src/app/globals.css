@@ -230,8 +230,11 @@
 
   /* === SIZES ============================================================== */
   --size-control: 32px;
-  --size-cover-sm: 72px;
-  --size-cover-md: 96px;
+  --size-glyph: 10px;
+  --size-brand-mark: 18px;
+  --size-thumb: 168px;
+  --size-hero: 60svh;
+  --size-chart: 480px;
 
   /* === FOCUS RING ========================================================= */
   --focus-ring-stroke: 1px;

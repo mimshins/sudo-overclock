@@ -1,0 +1,25 @@
+.main {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1 1 auto;
+  padding: var(--spacing-xl);
+  gap: var(--spacing-md);
+}
+
+.title {
+  margin: 0;
+  text-align: center;
+}
+
+.list {
+  width: 100%;
+  max-width: var(--container-base);
+  margin-top: var(--spacing-md);
+}
+
+@media (max-width: 640px) {
+  .main {
+    padding-inline: var(--spacing-md);
+  }
+}

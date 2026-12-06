@@ -1,0 +1,96 @@
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--spacing-md);
+}
+
+.item {
+  display: flex;
+}
+
+.card {
+  --project-repo-color: var(--color-foreground-tertiary);
+
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+  min-width: 0;
+}
+
+.card:focus-visible {
+  --project-repo-color: var(--color-phosphor-text);
+}
+
+@media (hover: hover) {
+  .card:hover {
+    --project-repo-color: var(--color-phosphor-text);
+  }
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-sm);
+}
+
+.name {
+  margin: 0;
+  font-size: var(--typography-subheading1-size);
+  line-height: var(--typography-subheading1-leading);
+  font-weight: var(--typography-weight-medium);
+  overflow-wrap: anywhere;
+}
+
+.status {
+  --project-status-color: var(--color-foreground-tertiary);
+
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--spacing-xs);
+  font-size: var(--typography-caption-size);
+  line-height: var(--typography-caption-leading);
+  color: var(--project-status-color);
+  letter-spacing: var(--typography-tracking-wide);
+  text-transform: uppercase;
+}
+
+.status[data-status="active"] {
+  --project-status-color: var(--color-phosphor-text);
+}
+
+.summary {
+  flex: 1 1 auto;
+  font-size: var(--typography-body2-size);
+  line-height: var(--typography-body2-leading);
+  color: var(--color-foreground-secondary);
+}
+
+.stack {
+  font-size: var(--typography-caption-size);
+  line-height: var(--typography-caption-leading);
+  color: var(--color-foreground-tertiary);
+}
+
+.repo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  margin-top: var(--spacing-sm);
+  font-size: var(--typography-caption-size);
+  line-height: var(--typography-caption-leading);
+  color: var(--project-repo-color);
+  overflow-wrap: anywhere;
+  transition: color var(--duration-fast) var(--easing-standard);
+}
+
+@media (max-width: 640px) {
+  .list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

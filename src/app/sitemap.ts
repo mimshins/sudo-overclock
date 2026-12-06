@@ -12,8 +12,8 @@ const sitemap = (): MetadataRoute.Sitemap => {
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: `${SITE_URL}/`, lastModified: now },
     { url: `${SITE_URL}/blog/`, lastModified: now },
+    { url: `${SITE_URL}/projects/`, lastModified: now },
     { url: `${SITE_URL}/about/`, lastModified: now },
-    { url: `${SITE_URL}/reading/`, lastModified: now },
   ];
 
   const postRoutes: MetadataRoute.Sitemap = blogServices

@@ -30,12 +30,12 @@ const PAGES = {
     description: "All tags across blog posts.",
     background: "blog",
   },
-  reading: {
-    path: "/reading/",
-    title: "reading",
-    leader: "reading.md",
-    description: "Technical books on the desk of @mimshins.",
-    background: "reading",
+  projects: {
+    path: "/projects/",
+    title: "projects",
+    leader: "projects.md",
+    description: "Open-source projects by Mostafa Shamsitabar.",
+    background: null,
   },
   about: {
     path: "/about/",

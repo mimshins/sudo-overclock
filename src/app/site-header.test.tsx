@@ -62,16 +62,21 @@ describe("SiteHeader", () => {
       ).toEqual([
         ["[ home ]", "/"],
         ["[ blog ]", "/blog/"],
+        ["[ projects ]", "/projects/"],
         ["[ about ]", "/about/"],
-        ["[ reading ]", "/reading/"],
       ]);
+      expect(links).toEqual(
+        ["home", "blog", "projects", "about"].map(name =>
+          within(primaryNav()).getByRole("link", { name }),
+        ),
+      );
     });
 
     it.each([
       ["/", "[ home ]"],
       ["/blog/", "[ blog ]"],
+      ["/projects/", "[ projects ]"],
       ["/about/", "[ about ]"],
-      ["/reading/", "[ reading ]"],
     ])("marks only the matching link current on %s", (pathname, label) => {
       renderAt(pathname);
 

@@ -1,0 +1,10 @@
+/* Inline by default: the base reset makes every svg a block, which would drop
+   a glyph set after text onto its own line. */
+.glyph {
+  display: inline-block;
+  flex: none;
+  width: var(--size-glyph);
+  height: var(--size-glyph);
+  fill: currentColor;
+  shape-rendering: crispEdges;
+}

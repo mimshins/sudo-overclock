@@ -20,8 +20,8 @@ import styles from "./site-header.module.css";
 const NAV_LINKS = [
   { href: "/", label: "home" },
   { href: "/blog/", label: "blog" },
+  { href: "/projects/", label: "projects" },
   { href: "/about/", label: "about" },
-  { href: "/reading/", label: "reading" },
 ] as const;
 
 const isActive = (pathname: string, href: string): boolean =>

@@ -3,6 +3,6 @@ import { PAGES } from "../../pages.ts";
 
 export const dynamic = "force-static";
 
-const GET = (): Promise<Response> => renderOgCard(PAGES.reading);
+const GET = (): Promise<Response> => renderOgCard(PAGES.projects);
 
 export { GET };

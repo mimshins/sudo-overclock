@@ -18,8 +18,8 @@ const GET = (): Response => {
   const pages = [
     `- [Home](${SITE_URL}/): Landing page.`,
     `- [Blog](${SITE_URL}/blog/): All published posts.`,
+    `- [Projects](${SITE_URL}/projects/): Open-source projects by the author.`,
     `- [About](${SITE_URL}/about/): About the author and the blog.`,
-    `- [Reading](${SITE_URL}/reading/): Books the author is reading.`,
     `- [RSS feed](${SITE_URL}/feed.xml): Subscribe to new posts.`,
   ];
 
