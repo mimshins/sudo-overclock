@@ -8,13 +8,17 @@
  * being read. A section is "active" from when its heading crosses a reference
  * line near the top of the viewport until the next heading crosses it, so the
  * entry stays selected while you read the body, not only while the header
- * itself is on screen. The `toc` items are passed in as props
- * (server-rendered); only the scroll tracking + active state are hydrated on
- * the client.
+ * itself is on screen. Each entry carries a pixel marker on a dotted rail
+ * (ring ahead, dot once read, lit block on the current one), and a block
+ * meter beside the caption shows how far down the page the reader is; both
+ * are decorative, the location itself is `aria-current`. The `toc` items are
+ * passed in as props (server-rendered); only the scroll tracking is hydrated
+ * on the client.
  */
 
 import { cx } from "@repo/shared/lib/cx";
 import { Caption } from "@repo/shared/ui/caption";
+import { Glyph, type GlyphName } from "@repo/shared/ui/glyph";
 import { useEffect, useState } from "react";
 
 import type { PostTocItem } from "../domain/post.ts";
@@ -27,6 +31,29 @@ type TableOfContentsProps = {
 };
 
 const PICK_REFERENCE_LINE = 0.3;
+
+const PROGRESS_BLOCKS = Array.from({ length: 12 }, (_, block) => block);
+
+type EntryState = "ahead" | "read" | "current";
+
+const MARKER: Record<EntryState, GlyphName> = {
+  ahead: "ring",
+  read: "dot",
+  current: "block",
+};
+
+const entryState = (index: number, activeIndex: number): EntryState => {
+  if (index === activeIndex) return "current";
+  return index < activeIndex ? "read" : "ahead";
+};
+
+const readBlocks = (): number => {
+  const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+  const progress =
+    scrollable <= 0 ? 1 : Math.min(1, Math.max(0, window.scrollY / scrollable));
+
+  return Math.round(progress * PROGRESS_BLOCKS.length);
+};
 
 const findHeadingEls = (items: readonly PostTocItem[]): HTMLElement[] =>
   items
@@ -55,8 +82,14 @@ const pickActiveId = (headings: readonly HTMLElement[]): string | null => {
   return current;
 };
 
-const useActiveSection = (items: readonly PostTocItem[]): string | null => {
+type ReadingPosition = {
+  readonly activeId: string | null;
+  readonly blocks: number;
+};
+
+const useReadingPosition = (items: readonly PostTocItem[]): ReadingPosition => {
   const [activeId, setActiveId] = useState<string | null>(null);
+  const [blocks, setBlocks] = useState(0);
 
   useEffect(() => {
     const headings = findHeadingEls(items);
@@ -66,6 +99,7 @@ const useActiveSection = (items: readonly PostTocItem[]): string | null => {
     const update = (): void => {
       frame = null;
       setActiveId(pickActiveId(headings));
+      setBlocks(readBlocks());
     };
 
     const schedule = (): void => {
@@ -83,13 +117,15 @@ const useActiveSection = (items: readonly PostTocItem[]): string | null => {
     };
   }, [items]);
 
-  return activeId;
+  return { activeId, blocks };
 };
 
 const TableOfContents = ({ items, className }: TableOfContentsProps) => {
-  const activeId = useActiveSection(items);
+  const { activeId, blocks } = useReadingPosition(items);
 
   if (items.length === 0) return null;
+
+  const activeIndex = items.findIndex(item => item.id === activeId);
 
   return (
     <nav
@@ -97,23 +133,47 @@ const TableOfContents = ({ items, className }: TableOfContentsProps) => {
       aria-label="table of contents"
       data-slot="toc"
     >
-      <Caption
-        variant="default"
-        className={styles.title}
+      <div
+        className={styles.head}
+        data-slot="toc-head"
       >
-        on this page
-      </Caption>
+        <Caption variant="default">on this page</Caption>
+        <span
+          className={styles.progress}
+          data-slot="toc-progress"
+          aria-hidden="true"
+        >
+          {PROGRESS_BLOCKS.map(block => (
+            <span
+              key={block}
+              className={styles.block}
+              data-slot="toc-progress-block"
+              data-on={block < blocks ? "" : undefined}
+            />
+          ))}
+        </span>
+      </div>
       <ol
         className={styles.list}
         data-slot="toc-list"
       >
-        {items.map(item => (
+        {items.map((item, index) => (
           <li
             key={item.id}
             className={styles.item}
             data-depth={item.depth}
+            data-state={entryState(index, activeIndex)}
             data-slot="toc-item"
           >
+            <span
+              className={styles.marker}
+              data-slot="toc-marker"
+            >
+              <Glyph
+                name={MARKER[entryState(index, activeIndex)]}
+                className={styles.glyph}
+              />
+            </span>
             <a
               href={`#${item.id}`}
               className={cx(styles.link, item.id === activeId && styles.active)}

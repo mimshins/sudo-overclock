@@ -45,6 +45,12 @@ const scrollTo = (next: Record<string, number>): void => {
 
 const link = (name: string): HTMLElement => screen.getByRole("link", { name });
 
+const entryStates = (): (string | undefined)[] =>
+  screen.getAllByRole("listitem").map(entry => entry.dataset.state);
+
+const litBlocks = (): number =>
+  document.querySelectorAll('[data-slot="toc-progress-block"][data-on]').length;
+
 const currentLinks = (): HTMLElement[] =>
   within(screen.getByRole("navigation", { name: "table of contents" }))
     .getAllByRole("link")
@@ -134,6 +140,27 @@ describe("TableOfContents", () => {
 
     expect(link("wrap up")).toHaveAttribute("aria-current", "location");
     expect(currentLinks()).toHaveLength(1);
+  });
+
+  it("tells read, current, and upcoming entries apart", () => {
+    render(<Fixture toc={items} />);
+
+    expect(entryStates()).toEqual(["ahead", "ahead", "ahead"]);
+
+    scrollTo({ intro: -500, setup: ABOVE_LINE, "wrap-up": BELOW_LINE });
+
+    expect(entryStates()).toEqual(["read", "current", "ahead"]);
+  });
+
+  it("fills the progress meter with the share of the page scrolled", () => {
+    render(<Fixture toc={items} />);
+
+    expect(litBlocks()).toBe(0);
+
+    vi.stubGlobal("scrollY", VIEWPORT_HEIGHT * 4.5);
+    scrollTo({});
+
+    expect(litBlocks()).toBe(6);
   });
 
   it("marks the last heading at the bottom of a short page", () => {

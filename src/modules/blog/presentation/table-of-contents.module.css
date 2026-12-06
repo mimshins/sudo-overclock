@@ -1,18 +1,40 @@
 .nav {
   --toc-color: var(--color-foreground-secondary);
   --toc-active-color: var(--color-phosphor-text);
+  --toc-line-height: calc(var(--text-body2) * var(--leading-body2));
 
   font-size: var(--text-body2);
   line-height: var(--leading-body2);
   color: var(--toc-color);
 }
 
-.title {
-  display: block;
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-sm);
   margin-bottom: var(--spacing-sm);
 }
 
+.progress {
+  display: flex;
+  gap: var(--border-width-thin);
+}
+
+.block {
+  --toc-block-color: var(--color-border-primary);
+
+  width: var(--spacing-xs);
+  height: var(--size-glyph);
+  background-color: var(--toc-block-color);
+}
+
+.block[data-on] {
+  --toc-block-color: var(--toc-active-color);
+}
+
 .list {
+  position: relative;
   list-style: none;
   margin: 0;
   padding: 0;
@@ -21,32 +43,61 @@
   gap: var(--spacing-xs);
 }
 
+/* The dotted rail runs behind the markers; each marker's own ground masks it. */
+.list::before {
+  content: "";
+  position: absolute;
+  inset-block: var(--spacing-sm);
+  inset-inline-start: var(--spacing-xs);
+  width: var(--border-width-thin);
+  background-image: repeating-linear-gradient(
+    to bottom,
+    var(--color-border-primary) 0 var(--spacing-xxs),
+    transparent var(--spacing-xxs) var(--spacing-xs)
+  );
+}
+
 .item {
+  --toc-indent: 0;
+  --toc-marker-color: var(--color-foreground-tertiary);
+
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--size-glyph) minmax(0, 1fr);
+  gap: var(--spacing-sm);
   margin: 0;
 }
 
-.item[data-depth="2"] {
-  padding-left: var(--spacing-md);
-}
-
 .item[data-depth="3"] {
-  padding-left: calc(var(--spacing-md) * 2);
+  --toc-indent: var(--spacing-md);
 }
 
 .item[data-depth="4"],
 .item[data-depth="5"],
 .item[data-depth="6"] {
-  padding-left: calc(var(--spacing-md) * 3);
+  --toc-indent: calc(var(--spacing-md) * 2);
+}
+
+.item[data-state="current"] {
+  --toc-marker-color: var(--toc-active-color);
+}
+
+.marker {
+  display: flex;
+  align-items: center;
+  height: var(--toc-line-height);
+  color: var(--toc-marker-color);
+}
+
+.glyph {
+  background-color: var(--color-background);
 }
 
 .link {
   --toc-link-color: var(--toc-color);
-  --toc-rail: transparent;
   --toc-weight: var(--typography-weight-regular);
 
-  display: inline-block;
-  padding-inline-start: var(--spacing-xs);
-  box-shadow: inset var(--border-width-thick) 0 0 var(--toc-rail);
+  padding-inline-start: var(--toc-indent);
   color: var(--toc-link-color);
   font-weight: var(--toc-weight);
   text-decoration: none;
@@ -59,12 +110,5 @@
 
 .active {
   --toc-link-color: var(--toc-active-color);
-  --toc-rail: var(--toc-active-color);
   --toc-weight: var(--typography-weight-bold);
-}
-
-.active::before {
-  content: ">";
-  margin-right: var(--spacing-xs);
-  color: var(--toc-active-color);
 }
