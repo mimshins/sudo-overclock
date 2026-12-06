@@ -8,8 +8,9 @@ authoring CLI, and every decision would still stand on their own
 
 Entry point for agents: [`AGENTS.md`](../AGENTS.md) — the only instruction
 source. Tool adapters (`CLAUDE.md`, `.claude/skills`, `.claude/agents`,
-`.opencode/skills`, `.opencode/agents`, `.agents/skills`) are pointers into this
-layer and never contain content.
+`.opencode/skills`, `.opencode/agents`, `.omp/skills`, `.omp/agents`,
+`.agents/skills`) are pointers into this layer and never contain content. Add a
+tool by linking its folder, never by copying a file.
 
 ## Placement rules
 

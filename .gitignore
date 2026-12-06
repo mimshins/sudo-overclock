@@ -151,3 +151,4 @@ public/posts/
 
 # Per-machine AI tool settings (shared adapters in .claude/ are committed)
 .claude/settings.local.json
+.omp/state/

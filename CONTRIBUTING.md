@@ -99,6 +99,7 @@ agents are defined once in [`.ai/skills/`](./.ai/skills/) and
 | -------------- | ------------------------------------------------------------- | --------------------------------------------------------- |
 | Claude Code    | `CLAUDE.md` → `AGENTS.md`; `.claude/skills`, `.claude/agents` | "use the designer agent" or `@agent-designer`             |
 | OpenCode       | `AGENTS.md`; `.opencode/skills`, `.opencode/agents`           | `@designer`                                               |
+| omp            | `AGENTS.md`; `.omp/skills`, `.omp/agents`                     | "use the designer agent"                                  |
 | Codex / others | `AGENTS.md`; `.agents/skills`                                 | "Act as the designer defined in `.ai/agents/designer.md`" |
 
 Roles: **documenter** (spec/RFC/ADR), **designer** (UI brief and design-system
