@@ -10,7 +10,9 @@ Entry point for agents: [`AGENTS.md`](../AGENTS.md) — the only instruction
 source. Tool adapters (`CLAUDE.md`, `.claude/skills`, `.claude/agents`,
 `.opencode/skills`, `.opencode/agents`, `.omp/skills`, `.omp/agents`,
 `.agents/skills`) are pointers into this layer and never contain content. Add a
-tool by linking its folder, never by copying a file.
+tool by linking its folder, never by copying a file. The one tracked tool
+setting is `.claude/settings.json`, which only turns off Claude Code's commit
+and pull request attribution.
 
 ## Placement rules
 

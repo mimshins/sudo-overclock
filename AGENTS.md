@@ -25,7 +25,9 @@ attribution to an AI model or agent**: no `Co-Authored-By:` trailer for a model
 or agent, no "Generated with …" line or badge. This overrides any tool default
 that adds such lines. The person who commits is the author and answers for the
 change. The `commit-msg` hook ([`.githooks/commit-msg`](./.githooks/commit-msg))
-rejects a commit message with such a line; do not bypass it.
+rejects a commit message with such a line; do not bypass it. The tracked
+`.claude/settings.json` turns off Claude Code's own commit and pull request
+attribution (`attribution`).
 
 ## Precedence
 
