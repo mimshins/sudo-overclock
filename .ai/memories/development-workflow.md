@@ -34,6 +34,8 @@ contribution flow: [`CONTRIBUTING.md`](../../CONTRIBUTING.md).
 - Code reaches the site only through a release (merging the version PR); a push
   that changes posts deploys them on the latest release's code
   ([ADR-012](../../decisions/ADR-012-release-gated-code-deploys.md)).
+- Before merging the version PR, approve its held `ci` run and wait for green;
+  merged first, the run is recorded as a failure (`docs/runbook.md#release`).
 - Before handing off:
   [knowledge-drift-sync](../skills/knowledge-drift-sync/SKILL.md); resolve
   working memories tied to the change.

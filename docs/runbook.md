@@ -148,7 +148,12 @@ pnpm changesets:status   # inspect pending changesets
 2. The `release` workflow keeps a **"chore(release): version packages"** PR open
    that bumps `package.json` and writes `CHANGELOG.md`
    (`@changesets/changelog-github`: PR links and authors).
-3. Merging that PR tags `vX.Y.Z`, creates the GitHub Release (`pnpm release` →
+3. CI on that PR does not start on its own: GitHub holds a run opened by the
+   workflow's token until someone approves it. Approve the held `ci` run from
+   the PR and merge once it is green. Merging first ends the held run as a
+   failure ("required approval but was not approved before it expired"); that
+   failure says nothing about the code.
+4. Merging that PR tags `vX.Y.Z`, creates the GitHub Release (`pnpm release` →
    `changeset publish`; the package is private, so nothing goes to npm), and
    deploys the release.
 
@@ -164,11 +169,9 @@ Add a range override to `pnpm-workspace.yaml` (`overrides:`), run
 `pnpm audit` lists what remains.
 
 Requirements: the repository setting _Actions → General → Allow GitHub Actions
-to create and approve pull requests_ must be on. PRs opened by the workflow's
-token do not trigger other workflows, so CI does not run on the version PR
-itself. `pnpm changesets:apply` needs `GITHUB_TOKEN` for the GitHub changelog
-format; run it locally only if needed, as
-`GITHUB_TOKEN=$(gh auth token) pnpm changesets:apply`.
+to create and approve pull requests_ must be on. `pnpm changesets:apply` needs
+`GITHUB_TOKEN` for the GitHub changelog format; run it locally only if needed,
+as `GITHUB_TOKEN=$(gh auth token) pnpm changesets:apply`.
 
 ## Troubleshooting
 
