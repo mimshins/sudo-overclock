@@ -31,3 +31,11 @@
     order: -1;
   }
 }
+
+@media print {
+  .main {
+    display: block;
+    max-width: none;
+    padding: 0;
+  }
+}

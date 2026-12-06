@@ -1049,3 +1049,119 @@
 .skip-link:focus {
   transform: translateY(0);
 }
+
+/* ----------------------------------------------------------------------------
+   PRINT — a third theme: black ink on white paper, whichever theme is on
+   screen. Only the base semantic tokens are restated; everything derived from
+   them (prose, code highlighting, cards, covers, figures) follows. Chrome, the
+   field, and screen-only controls are dropped by slot.
+   ---------------------------------------------------------------------------- */
+@media print {
+  @page {
+    margin: 16mm;
+  }
+
+  :root,
+  :root[data-theme] {
+    color-scheme: light;
+
+    --color-foreground: #000;
+    --color-foreground-secondary: #1a1a1a;
+    --color-foreground-tertiary: #4d4d4d;
+    --color-foreground-muted: #808080;
+    --color-background: #fff;
+    --color-background-elevated: #fff;
+    --color-background-raised: #f2f2f2;
+    --color-background-tint: #e6e6e6;
+    --color-border-primary: #808080;
+    --color-border-secondary: #bfbfbf;
+    --color-border-tertiary: #d9d9d9;
+    --color-text-body: #000;
+    --color-glass-surface: #fff;
+    --color-glass-surface-hover: #fff;
+    --color-glass-control: #f2f2f2;
+    --color-glass-control-hover: #f2f2f2;
+    --color-divider: #bfbfbf;
+    --color-code-band: transparent;
+    --color-phosphor: #000;
+    --color-phosphor-hover: #000;
+    --color-phosphor-active: #000;
+    --color-phosphor-muted: #4d4d4d;
+    --color-phosphor-text: #000;
+    --color-phosphor-text-secondary: #1a1a1a;
+    --color-phosphor-text-tertiary: #4d4d4d;
+    --color-phosphor-text-muted: #808080;
+    --color-on-phosphor: #fff;
+    --color-on-tint: #000;
+    --color-phosphor-glow: transparent;
+    --color-phosphor-shadow: transparent;
+    --display-glow: 0 0 transparent;
+    --glass-filter: none;
+    --noise-strength: 0;
+    --scanline-strength: 0;
+  }
+
+  html,
+  body {
+    background: #fff;
+  }
+
+  *,
+  *::before,
+  *::after {
+    box-shadow: none !important;
+    animation: none !important;
+    transition: none !important;
+    print-color-adjust: exact;
+  }
+
+  [data-slot="site-header"],
+  [data-slot="site-footer"],
+  [data-slot="skip-link"],
+  [data-slot="phosphor-field-frame"],
+  [data-slot="post-aside"],
+  [data-slot="post-filter-toolbar"],
+  [data-slot="code-copy-button"],
+  .noise::before,
+  .scanlines::after {
+    display: none !important;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    break-after: avoid;
+  }
+
+  figure,
+  table,
+  blockquote,
+  pre,
+  img,
+  svg,
+  li,
+  [data-slot="card"] {
+    break-inside: avoid;
+  }
+
+  p {
+    orphans: 3;
+    widows: 3;
+  }
+
+  /* Paper cannot scroll a code block or follow a link. */
+  [data-slot="post-body"] pre {
+    overflow: visible !important;
+    white-space: pre-wrap !important;
+    overflow-wrap: anywhere;
+  }
+
+  [data-slot="post-body"] a[href^="http"]::after {
+    content: " (" attr(href) ")";
+    font-weight: var(--typography-weight-regular);
+    overflow-wrap: anywhere;
+  }
+}
