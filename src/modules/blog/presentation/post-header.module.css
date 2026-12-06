@@ -20,3 +20,7 @@
   font-size: var(--text-body1);
   line-height: var(--leading-body1);
 }
+
+.cover {
+  margin-top: var(--spacing-md);
+}

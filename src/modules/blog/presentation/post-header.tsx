@@ -2,7 +2,7 @@
  * PostHeader — server component.
  *
  * Renders a post's title block: slug leader, title, date + reading time, and
- * description.
+ * description, then the cover when the post has one.
  */
 
 import { Caption } from "@repo/shared/ui/caption";
@@ -10,6 +10,7 @@ import { Heading } from "@repo/shared/ui/heading";
 import { Leader } from "@repo/shared/ui/leader";
 
 import type { Post } from "../domain/post.ts";
+import { PostCover } from "./post-cover.tsx";
 
 import styles from "./post-header.module.css";
 
@@ -45,6 +46,12 @@ const PostHeader = ({ post }: PostHeaderProps) => (
       >
         {post.frontmatter.description}
       </p>
+    )}
+    {post.frontmatter.cover !== undefined && (
+      <PostCover
+        cover={post.frontmatter.cover}
+        className={styles.cover}
+      />
     )}
   </header>
 );

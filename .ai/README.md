@@ -58,6 +58,8 @@ Load only what the task needs.
 
 - [`post-authoring`](./skills/post-authoring/SKILL.md) — run one assisted stage
   of the writing pipeline.
+- [`cover-art`](./skills/cover-art/SKILL.md) — compose and validate a post's
+  phosphor collage cover; never publishes.
 - [`design-a-feature`](./skills/design-a-feature/SKILL.md) — design UI from the
   design system and check conformance.
 - [`write-an-rfc`](./skills/write-an-rfc/SKILL.md) — route RFC vs. ADR vs. spec;
@@ -69,7 +71,7 @@ Load only what the task needs.
 
 Typical flow: documenter (spec/RFC) → designer (UI brief, when there is UI) →
 implementer → **author review** → reviewer (on request) → commit (only when the
-author asks). Posts: editor ↔ author.
+author asks). Posts: editor ↔ author; covers: illustrator → author.
 
 - [`documenter.md`](./agents/documenter.md) — requests → specs, RFCs, ADRs;
   keeps knowledge in sync.
@@ -81,6 +83,8 @@ author asks). Posts: editor ↔ author.
   check on request.
 - [`editor.md`](./agents/editor.md) — lead editor for posts; never takes over
   the voice.
+- [`illustrator.md`](./agents/illustrator.md) — owns post covers through the
+  cover-art skill; proposes, never publishes.
 
 How to invoke them in each tool:
 [CONTRIBUTING.md](../CONTRIBUTING.md#working-with-ai-agents).

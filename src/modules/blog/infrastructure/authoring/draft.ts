@@ -39,6 +39,7 @@ type DraftFrontmatter = {
   readonly author?: unknown;
   readonly slug?: unknown;
   readonly stage?: unknown;
+  readonly cover?: unknown;
 };
 
 type ParsedDraft = {

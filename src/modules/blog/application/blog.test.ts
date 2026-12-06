@@ -14,6 +14,7 @@ const summary = (overrides: Partial<PostSummary> = {}): PostSummary => ({
   description: "",
   tags: [],
   readingTimeMinutes: 1,
+  cover: null,
   ...overrides,
 });
 

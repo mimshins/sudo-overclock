@@ -9,6 +9,7 @@
 import { readFile } from "node:fs/promises";
 import { basename, resolve } from "node:path";
 
+import { readCoverFrontmatter, validateCoverSvg } from "../cover.ts";
 import type { AuthoringContext } from "./context.ts";
 import {
   effectiveDraftSlug,
@@ -33,6 +34,37 @@ type PreflightReport = {
 };
 
 const EXTERNAL_SRC_PATTERN = /^(?:https?:)?\/\/|^data:|^#|^\/|^mailto:/u;
+
+const checkCover = async (
+  draftDir: string,
+  cover: unknown,
+  slug: string,
+): Promise<readonly DraftIssue[]> => {
+  const frontmatter = readCoverFrontmatter(cover);
+  if (!frontmatter.ok) {
+    return [{ level: "error", message: frontmatter.error }];
+  }
+  if (frontmatter.cover === null) return [];
+
+  const { src } = frontmatter.cover;
+  const file = resolve(draftDir, "assets", src);
+  if (!(await pathExists(file))) {
+    return [
+      {
+        level: "error",
+        message: `Cover not found: ${src} (put it in assets/ so publish carries it).`,
+      },
+    ];
+  }
+
+  const result = validateCoverSvg(await readFile(file, "utf8"), slug);
+  return result.ok
+    ? []
+    : result.errors.map((message): DraftIssue => ({
+        level: "error",
+        message: `Cover ${src}: ${message}`,
+      }));
+};
 
 const buildReport = (
   slug: string,
@@ -100,6 +132,11 @@ const preflightDraft = async (
   );
 
   issues.push(
+    ...(await checkCover(
+      resolve(context.draftsDir, slug),
+      data.cover,
+      effectiveSlug,
+    )),
     ...imageIssues.filter((issue): issue is DraftIssue => issue !== null),
   );
 

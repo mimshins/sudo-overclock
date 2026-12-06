@@ -4,59 +4,86 @@
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-sm);
+  gap: var(--spacing-md);
 }
 
 .item {
   display: block;
 }
 
-.link {
-  --card-border-color: var(--color-border-primary);
-  --card-background: var(--color-glass-surface);
+.card {
+  --post-card-columns: minmax(0, 1fr);
+  --post-card-title-color: var(--color-foreground);
+  --post-card-title-size: var(--typography-subheading1-size);
+  --post-card-title-leading: var(--typography-subheading1-leading);
+  --post-card-go-opacity: 0;
 
+  display: grid;
+  grid-template-columns: var(--post-card-columns);
+  align-items: start;
+  gap: var(--spacing-md);
+}
+
+.withCover {
+  --post-card-columns: var(--size-thumb) minmax(0, 1fr);
+}
+
+.lead {
+  --post-card-title-size: var(--typography-h5-size);
+  --post-card-title-leading: var(--typography-h5-leading);
+}
+
+.lead.withCover {
+  --post-card-columns: minmax(0, 3fr) minmax(0, 2fr);
+}
+
+.card:focus-visible {
+  --post-card-title-color: var(--color-phosphor-text);
+  --post-card-go-opacity: 1;
+}
+
+@media (hover: hover) {
+  .card:hover {
+    --post-card-title-color: var(--color-phosphor-text);
+    --post-card-go-opacity: 1;
+  }
+}
+
+.cover {
+  display: block;
+  border: var(--border-width-thin) solid var(--color-divider);
+}
+
+.body {
   display: flex;
   flex-direction: column;
   gap: var(--spacing-xs);
-  padding: var(--spacing-md);
-  border: var(--border-width-thin) solid var(--card-border-color);
-  border-radius: var(--radius-none);
-  background-color: var(--card-background);
-  backdrop-filter: var(--glass-filter);
-  color: var(--color-foreground);
-  text-decoration: none;
-  transition:
-    border-color var(--duration-fast) var(--easing-standard),
-    background-color var(--duration-fast) var(--easing-standard);
-}
-
-.link:hover {
-  --card-border-color: var(--color-phosphor);
-  --card-background: var(--color-glass-surface-hover);
-}
-
-.header {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--spacing-sm);
+  min-width: 0;
 }
 
 .title {
   margin: 0;
-  font-size: var(--typography-subheading1-size);
-  line-height: var(--typography-subheading1-leading);
+  font-size: var(--post-card-title-size);
+  line-height: var(--post-card-title-leading);
   font-weight: var(--typography-weight-medium);
+  color: var(--post-card-title-color);
+  transition: color var(--duration-fast) var(--easing-standard);
 }
 
+.go {
+  margin-inline-start: var(--spacing-sm);
+  color: var(--color-phosphor);
+  opacity: var(--post-card-go-opacity);
+}
+
+/* The date reads first on the card; the title stays first in the link's name. */
 .meta {
-  flex-shrink: 0;
+  order: -1;
   font-size: var(--typography-caption-size);
   line-height: var(--typography-caption-leading);
   color: var(--color-foreground-tertiary);
   letter-spacing: var(--typography-tracking-wide);
   text-transform: uppercase;
-  white-space: nowrap;
 }
 
 .description {
@@ -69,7 +96,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--spacing-xxs);
-  margin-top: var(--spacing-md);
+  margin-top: var(--spacing-sm);
 }
 
 .empty {
@@ -78,4 +105,11 @@
   text-align: center;
   padding: var(--spacing-xl);
   border: var(--border-width-thin) dashed var(--color-border-primary);
+}
+
+@media (max-width: 640px) {
+  .withCover,
+  .lead.withCover {
+    --post-card-columns: minmax(0, 1fr);
+  }
 }

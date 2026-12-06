@@ -7,6 +7,12 @@
  * by the content repository adapter.
  */
 
+type CompiledCover = {
+  readonly svg: string;
+  readonly alt: string;
+  readonly focus: number;
+};
+
 type RawFrontmatter = {
   readonly title?: string;
   readonly date?: string;
@@ -14,6 +20,7 @@ type RawFrontmatter = {
   readonly description?: string;
   readonly tags?: string | readonly string[];
   readonly author?: string;
+  readonly cover?: unknown;
 };
 
 /**
@@ -43,9 +50,10 @@ type CompiledPost = {
   readonly description: string;
   readonly tags: readonly string[];
   readonly author?: string;
+  readonly cover?: CompiledCover;
   readonly body: string;
   readonly readingTimeMinutes: number;
   readonly toc: readonly TocItem[];
 };
 
-export type { RawFrontmatter, TocItem, CompiledPost };
+export type { CompiledCover, RawFrontmatter, TocItem, CompiledPost };

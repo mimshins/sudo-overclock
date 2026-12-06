@@ -19,6 +19,7 @@ const toSummary = (post: CompiledPost): PostSummary => ({
   description: post.description,
   tags: post.tags,
   readingTimeMinutes: post.readingTimeMinutes,
+  cover: post.cover ?? null,
 });
 
 const toPost = (post: CompiledPost): Post => ({
@@ -30,6 +31,7 @@ const toPost = (post: CompiledPost): Post => ({
     description: post.description,
     tags: post.tags,
     ...(post.author === undefined ? {} : { author: post.author }),
+    ...(post.cover === undefined ? {} : { cover: post.cover }),
   },
   body: post.body,
   readingTimeMinutes: post.readingTimeMinutes,

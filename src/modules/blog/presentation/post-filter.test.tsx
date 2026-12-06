@@ -17,6 +17,7 @@ const summary = (
   description: "",
   tags,
   readingTimeMinutes: 3,
+  cover: null,
 });
 
 const posts: readonly PostSummary[] = [

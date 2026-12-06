@@ -7,6 +7,12 @@
 
 type PostId = string;
 
+type PostCover = {
+  readonly svg: string;
+  readonly alt: string;
+  readonly focus: number;
+};
+
 type PostFrontmatter = {
   readonly slug: string;
   readonly title: string;
@@ -14,6 +20,7 @@ type PostFrontmatter = {
   readonly description?: string;
   readonly tags?: readonly string[];
   readonly author?: string;
+  readonly cover?: PostCover;
 };
 
 type PostTocItem = {
@@ -38,6 +45,14 @@ type PostSummary = {
   readonly description: string;
   readonly tags: readonly string[];
   readonly readingTimeMinutes: number;
+  readonly cover: PostCover | null;
 };
 
-export type { PostId, PostFrontmatter, PostTocItem, Post, PostSummary };
+export type {
+  PostId,
+  PostCover,
+  PostFrontmatter,
+  PostTocItem,
+  Post,
+  PostSummary,
+};

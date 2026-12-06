@@ -1,25 +1,38 @@
 /*
  * PostList — server component.
  *
- * Renders a list of post summaries. Posts are passed in as props (server
- * components cannot read context), keeping compiled content out of the client
- * bundle.
+ * Renders a list of post summaries as linked cards. Posts are passed in as
+ * props (server components cannot read context), keeping compiled content out
+ * of the client bundle. A post's cover is shown as a 4:3 crop and hidden from
+ * assistive tech here: the card link is named by its text, and the cover's
+ * description lives with the full cover on the post page. With `lead`, the
+ * first card is larger and shows its whole cover.
  */
 
 import { cx } from "@repo/shared/lib/cx";
+import { Card } from "@repo/shared/ui/card";
+import { Glyph } from "@repo/shared/ui/glyph";
 import { Tag } from "@repo/shared/ui/tag";
 import Link from "next/link";
 
 import type { PostSummary } from "../domain/post.ts";
+import { PostCover } from "./post-cover.tsx";
 
 import styles from "./post-list.module.css";
 
 type PostListProps = {
   readonly posts: readonly PostSummary[];
+  readonly titleAs?: "h2" | "h3";
+  readonly lead?: boolean;
   readonly className?: string;
 };
 
-const PostList = ({ posts, className }: PostListProps) => {
+const PostList = ({
+  posts,
+  titleAs: Title = "h2",
+  lead = false,
+  className,
+}: PostListProps) => {
   if (posts.length === 0) {
     return (
       <p
@@ -36,53 +49,73 @@ const PostList = ({ posts, className }: PostListProps) => {
       className={cx(styles.list, className)}
       data-slot="post-list"
     >
-      {posts.map(post => (
+      {posts.map((post, index) => (
         <li
           key={post.id}
           className={styles.item}
           data-slot="post-list-item"
         >
-          <Link
+          <Card
+            as={Link}
             href={`/blog/posts/${post.slug}/`}
-            className={styles.link}
-            data-slot="post-card"
+            className={cx(
+              styles.card,
+              post.cover !== null && styles.withCover,
+              lead && index === 0 && styles.lead,
+            )}
           >
+            {post.cover !== null && (
+              <span
+                className={styles.cover}
+                data-slot="post-card-cover"
+                aria-hidden="true"
+              >
+                <PostCover
+                  cover={post.cover}
+                  crop={lead && index === 0 ? "full" : "thumb"}
+                />
+              </span>
+            )}
             <div
-              className={styles.header}
-              data-slot="post-card-header"
+              className={styles.body}
+              data-slot="post-card-body"
             >
-              <h2
+              <Title
                 className={styles.title}
                 data-slot="post-card-title"
               >
                 {post.title}
-              </h2>
+                <Glyph
+                  name="arrow"
+                  className={styles.go}
+                />
+              </Title>
               <span
                 className={styles.meta}
                 data-slot="post-card-meta"
               >
                 {post.date} &middot; {post.readingTimeMinutes} min
               </span>
+              {post.description.length > 0 && (
+                <span
+                  className={styles.description}
+                  data-slot="post-card-description"
+                >
+                  {post.description}
+                </span>
+              )}
+              {post.tags.length > 0 && (
+                <span
+                  className={styles.tags}
+                  data-slot="post-card-tags"
+                >
+                  {post.tags.map(tag => (
+                    <Tag key={tag}>{tag}</Tag>
+                  ))}
+                </span>
+              )}
             </div>
-            {post.description.length > 0 && (
-              <span
-                className={styles.description}
-                data-slot="post-card-description"
-              >
-                {post.description}
-              </span>
-            )}
-            {post.tags.length > 0 && (
-              <span
-                className={styles.tags}
-                data-slot="post-card-tags"
-              >
-                {post.tags.map(tag => (
-                  <Tag key={tag}>{tag}</Tag>
-                ))}
-              </span>
-            )}
-          </Link>
+          </Card>
         </li>
       ))}
     </ul>

@@ -73,7 +73,9 @@ are architectural. UI work starts from a design brief
   [post-authoring](./.ai/skills/post-authoring/SKILL.md) skill. Drafts live in
   `content/drafts/<slug>/`; never write to `content/raw/`, `content/compiled/`,
   or `public/` by hand. During editorial, **propose diffs and inline notes —
-  never silently rewrite the author's prose**, and never publish.
+  never silently rewrite the author's prose**, and never publish. A post's cover
+  follows the [cover-art](./.ai/skills/cover-art/SKILL.md) skill: derived from
+  the article's own mechanism, proposed to the author, never published.
 - **Hold the design line.** UI follows
   [`docs/design-language.md`](./docs/design-language.md) (identity) and
   [`docs/design-system.md`](./docs/design-system.md) (tokens, primitives,
