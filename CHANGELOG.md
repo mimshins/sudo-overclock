@@ -1,5 +1,68 @@
 # sudo-overclock
 
+## 0.4.0
+
+### Minor Changes
+
+- [`b2fdffd`](https://github.com/mimshins/sudo-overclock/commit/b2fdffd6fcea5b155754bffb0b57abf44e3650c5) Thanks [@mimshins](https://github.com/mimshins)! - Redesign cards and buttons around one gesture. Cards trade the full border for
+  corner brackets that light up and step outward on hover and focus. Buttons draw
+  their own brackets, so screen readers hear "read the blog" instead of the
+  punctuation; the main action in a view is now a filled button, hover styling no
+  longer sticks after a tap on touch screens, and a disabled button is a hatched
+  plate with a readable label instead of a faded one.
+
+- [`7af2b25`](https://github.com/mimshins/sudo-overclock/commit/7af2b25c6034816a58e958a6b2b4b4833ec6da77) Thanks [@mimshins](https://github.com/mimshins)! - Add a logo: a pixel prompt whose cursor leaves a fading trail. It replaces the
+  typed `>` in the header (the cursor arrives once on load), the favicon, and the
+  README lockup. The header brand and links no longer wrap, and the menu button
+  takes over below 720px.
+
+- [`0c79861`](https://github.com/mimshins/sudo-overclock/commit/0c79861b8fbd7c69fe4b3456786111597c482831) Thanks [@mimshins](https://github.com/mimshins)! - Give the home page something to scroll to: the three newest posts and four
+  projects sit below the hero, each with a link to the full list. On the blog
+  index the first post leads with a larger card and its whole cover, and the list
+  is wider.
+
+- [`b7c98ef`](https://github.com/mimshins/sudo-overclock/commit/b7c98ef5406ccb22574f15e70b9bac15e6057792) Thanks [@mimshins](https://github.com/mimshins)! - Redraw the table of contents. Each heading gets a pixel marker on a dotted
+  rail: a ring for sections ahead, a dot for sections read, and a lit block on the
+  current one, in place of the text `>` and the inset bar. A block meter beside
+  "on this page" shows how far down the page you are.
+
+- [`77717a8`](https://github.com/mimshins/sudo-overclock/commit/77717a8a203630c6c2317c4a41cd05d2dc369d9d) Thanks [@mimshins](https://github.com/mimshins)! - Add a print stylesheet. A printed page is black ink on white whichever theme is
+  on screen, without the header, footer, background, table of contents, or copy
+  buttons. Code blocks wrap instead of being cut off, external links print their
+  address, and figures, tables, and code blocks are kept on one page.
+
+- [`10fb858`](https://github.com/mimshins/sudo-overclock/commit/10fb858fab8c0f5577a98c60e9698f5a6a258b6c) Thanks [@mimshins](https://github.com/mimshins)! - Posts can now carry a cover. A post declares an optional `cover` (an SVG file, a
+  required description, and a focal point) and the cover appears under the
+  description on the post page and, cropped around the focal point, on the post's
+  card. Covers are drawn in the site's phosphor collage
+  style from the same colors as the rest of the site, so they follow the light and
+  dark themes. A cover that uses scripts, images, links, or off-palette colors is
+  rejected when the site is built and when a draft is checked.
+
+- [`05b8253`](https://github.com/mimshins/sudo-overclock/commit/05b82531b330dea25a4b69b3b5cd773f44bc276e) Thanks [@mimshins](https://github.com/mimshins)! - Posts can now include figures. A bar or line chart, a flow diagram, or an
+  interactive figure is written as a short block in the post and drawn when the
+  site is built. Charts keep their exact numbers in a table, diagrams follow the
+  site's colors and themes, and the first interactive figure is a token bucket you
+  can fill and drain with the keyboard. Figures read without JavaScript, are
+  numbered, and print with their controls hidden. A block with a mistake is
+  rejected when the site is built and when a draft is checked.
+
+- [`7ed5bf5`](https://github.com/mimshins/sudo-overclock/commit/7ed5bf503d145ec34de7fd5037610abb1ead23ad) Thanks [@mimshins](https://github.com/mimshins)! - Remove the reading page (`/reading/`), its background, and its book covers. The
+  header, sitemap, and `llms.txt` no longer link to it.
+
+- [`7ed5bf5`](https://github.com/mimshins/sudo-overclock/commit/7ed5bf503d145ec34de7fd5037610abb1ead23ad) Thanks [@mimshins](https://github.com/mimshins)! - Add a projects page (`/projects/`) listing open-source work, each card linking
+  to its repository. It is in the header, the sitemap, and `llms.txt`.
+
+### Patch Changes
+
+- [`c713555`](https://github.com/mimshins/sudo-overclock/commit/c713555e2e67c5acaf49a9c15af0f8b716c617d4) Thanks [@mimshins](https://github.com/mimshins)! - Make the phosphor background affordable on phones. The canvas is now a sticky
+  backdrop one viewport tall instead of growing with the page, so a long blog
+  index costs the same as a short one. Its paint work is capped per frame, it
+  starts after the page has loaded, and a device that cannot keep up gets a still
+  field instead of a stalled page. Touch devices drop the backdrop blur behind
+  glass panels and the blend mode of the grain. The background photo and the
+  italic text face are no longer preloaded at high priority.
+
 ## 0.3.0
 
 ### Minor Changes
