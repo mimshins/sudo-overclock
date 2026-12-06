@@ -1,6 +1,9 @@
+/* The meter is a solid block with no leading above it, so the figure's shallow
+   block padding reads as cramped; this matches the top inset to the sides. */
 .root {
   display: grid;
   gap: var(--spacing-sm);
+  padding-block-start: var(--spacing-sm);
 }
 
 .slots {
