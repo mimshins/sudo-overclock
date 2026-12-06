@@ -1,5 +1,12 @@
 # sudo-overclock
 
+## 0.4.3
+
+### Patch Changes
+
+- [`c67b512`](https://github.com/mimshins/sudo-overclock/commit/c67b512bf861c5f50d1694800a243c1f93ba19b6) Thanks [@mimshins](https://github.com/mimshins)! - Give the token bucket figure the same space above its meter as beside it; the
+  meter used to sit closer to the figure's top border than to its sides.
+
 ## 0.4.2
 
 ### Patch Changes
