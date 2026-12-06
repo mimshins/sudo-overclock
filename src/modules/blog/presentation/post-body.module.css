@@ -173,7 +173,8 @@
   margin: 0 0 var(--spacing-xs);
 }
 
-.prose :global(blockquote) :global(p):last-child {
+.prose :global(blockquote) :global(p):last-child,
+.prose :global(blockquote) :global(blockquote):last-child {
   margin-bottom: 0;
 }
 
